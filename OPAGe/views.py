@@ -10,17 +10,17 @@ class RiskViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'], url_path='compute-score')
     def compute_score(self, request, pk=None):
-        """Endpoint spécial : POST /api/risks/{id}/compute-score/"""
         risk = self.get_object()
-        score_value = Risk.ComputeScore()
+        score_value = risk.ComputeScore()   # ✅ "ComputeScore" avec majuscule
 
         risk_score = RiskScore(risk=risk, score=score_value)
-        risk_score.category = risk_score.categorize()
+        risk_score.category = risk_score.categorize()  # ✅ "category"
         risk_score.save()
 
         return Response({
-            'score':     score_value,
-            'category': risk_score.category,
+            'score':            score_value,
+            'category':         risk_score.category,      # ✅ "category"
+            'calculated_date':  str(risk_score.calculated_date),  # ✅ "calculated_date"
         }, status=status.HTTP_201_CREATED)
 
 
@@ -31,7 +31,7 @@ class IndicatorViewSet(viewsets.ModelViewSet):
 
 class IndicatorValueViewSet(viewsets.ModelViewSet):
     queryset = IndicatorValues.objects.all()
-    serializer_class = IndicatorValueSerializer
+    #serializer_class = IndicatorValueSerializer
 
 
 class RiskScoreViewSet(viewsets.ModelViewSet):
