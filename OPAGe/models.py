@@ -27,7 +27,7 @@ class Risk(models.Model):
         return self.name
 
 class Indicator(models.Model):
-    risk_id = models.ForeignKey(Risk, on_delete=models.CASCADE, related_name='indicators')
+    risk = models.ForeignKey(Risk, on_delete=models.CASCADE, related_name='indicators')
     label = models.CharField(max_length=255)
     weight = models.FloatField()
     status = models.CharField(max_length=20, choices=IndicatorStatus.choices)
@@ -46,7 +46,7 @@ class Indicator(models.Model):
         return self.label
     
 class RiskScore(models.Model):
-    risk_id = models.ForeignKey(Risk, on_delete=models.CASCADE, related_name='scores')
+    risk = models.ForeignKey(Risk, on_delete=models.CASCADE, related_name='scores')
     score = models.FloatField()
     category = models.CharField(max_length=20, choices=RiskLevel.choices)
     calculated_date = models.DateField(auto_now_add=True)
@@ -59,7 +59,7 @@ class RiskScore(models.Model):
         return RiskLevel.CRITICAL
     
 class IndicatorValues(models.Model):
-    indocator_id = models.ForeignKey(Indicator, on_delete=models.CASCADE, related_name='values')
+    indicator = models.ForeignKey(Indicator, on_delete=models.CASCADE, related_name='values')
     raw_value = models.FloatField()
     normalized_value = models.FloatField(blank=True)
     date_saisie = models.DateField(auto_now_add=True)
