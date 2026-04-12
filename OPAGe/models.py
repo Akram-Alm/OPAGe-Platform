@@ -1,70 +1,85 @@
 from django.db import models
 
 class RiskLevel(models.TextChoices):
-    LOW = "LOW", "Low"
+    LOW      = "LOW",      "Low"
     MODERATE = "MODERATE", "Moderate"
-    HIGH = "HIGH", "High"
+    HIGH     = "HIGH",     "High"
     CRITICAL = "CRITICAL", "Critical"
 
 class IndicatorStatus(models.TextChoices):
     POSITIVE = "POSITIVE", "Positive"
     NEGATIVE = "NEGATIVE", "Negative"
-    SPECIAL = "SPECIAL", "Special"
+    SPECIAL  = "SPECIAL",  "Special"
+
 
 class Risk(models.Model):
-    name = models.CharField(max_length=255)
+    name        = models.CharField(max_length=255)
     description = models.TextField()
-    
-    
-    def ComputeScore(self):
-        values = self.indicator_values.all()
+
+    def compute_score(self):
+        """Agrégation pondérée de tous les indicateurs du risque"""
+        indicators = self.indicators.all()
         total = 0.0
-        for iv in values:
-            total += iv.indicator.weight * iv.normalized_value
-        return total
-    
+        for ind in indicators:
+            total += ind.weight * ind.normalized_value
+        return round(total, 4)
+
     def __str__(self):
         return self.name
 
+
 class Indicator(models.Model):
-    risk = models.ForeignKey(Risk, on_delete=models.CASCADE, related_name='indicators')
-    label = models.CharField(max_length=255)
-    weight = models.FloatField()
-    status = models.CharField(max_length=20, choices=IndicatorStatus.choices)
-    val_min = models.FloatField()
-    val_max = models.FloatField()
+    risk             = models.ForeignKey(Risk, on_delete=models.CASCADE, related_name='indicators')
+    label            = models.CharField(max_length=255)
+    weight           = models.FloatField()
+    status           = models.CharField(max_length=20, choices=IndicatorStatus.choices)
+    val_min          = models.FloatField()
+    val_max          = models.FloatField()
+    raw_value        = models.FloatField()
+    normalized_value = models.FloatField(blank=True, default=0.0)
 
-    def normalize(self, raw_value):
+    def normalize(self):
+        """Normalisation selon le statut — appelée automatiquement au save()"""
         if self.status == IndicatorStatus.POSITIVE:
-            return raw_value
+            return self.raw_value
         elif self.status == IndicatorStatus.NEGATIVE:
-            return 1-raw_value
-        else: #SPECIAL
-            return raw_value
-    
-    def __str__(self):
-        return self.label
-    
-class RiskScore(models.Model):
-    risk = models.ForeignKey(Risk, on_delete=models.CASCADE, related_name='scores')
-    score = models.FloatField()
-    category = models.CharField(max_length=20, choices=RiskLevel.choices)
-    calculated_date = models.DateField(auto_now_add=True)
-
-    def categorize(self):
-        s = self.score
-        if s < 0.25: return RiskLevel.LOW
-        if s < 0.50: return RiskLevel.MODERATE
-        if s < 0.75: return RiskLevel.HIGH
-        return RiskLevel.CRITICAL
-    
-class IndicatorValues(models.Model):
-    indicator = models.ForeignKey(Indicator, on_delete=models.CASCADE, related_name='values')
-    raw_value = models.FloatField()
-    normalized_value = models.FloatField(blank=True)
-    date_saisie = models.DateField(auto_now_add=True)
+            return 1 - self.raw_value
+        else:  # SPECIAL
+            return self.raw_value
 
     def save(self, *args, **kwargs):
-        # Calcul automatique à la sauvegarde
-        self.normalized_value = self.indicator.normalize(self.raw_value)
+        # 1. Calcul automatique de normalized_value
+        self.normalized_value = self.normalize()
         super().save(*args, **kwargs)
+
+        # 2. Recalcul automatique du RiskScore après chaque Indicator sauvegardé
+        score_value = self.risk.compute_score()
+        category    = self._categorize(score_value)
+
+        # Créer ou mettre à jour le RiskScore du risque
+        RiskScore.objects.update_or_create(
+            risk=self.risk,
+            defaults={
+                'score':    score_value,
+                'category': category,
+            }
+        )
+
+    def _categorize(self, score):
+        if score < 0.25: return RiskLevel.LOW
+        if score < 0.50: return RiskLevel.MODERATE
+        if score < 0.75: return RiskLevel.HIGH
+        return RiskLevel.CRITICAL
+
+    def __str__(self):
+        return self.label
+
+
+class RiskScore(models.Model):
+    risk            = models.ForeignKey(Risk, on_delete=models.CASCADE, related_name='scores')
+    score           = models.FloatField()
+    category        = models.CharField(max_length=20, choices=RiskLevel.choices)
+    calculated_date = models.DateTimeField(auto_now=True)  # mis à jour à chaque recalcul
+
+    def __str__(self):
+        return f"{self.risk.name} → {self.score} ({self.category})"
