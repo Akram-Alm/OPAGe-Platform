@@ -26,5 +26,5 @@ class RiskSerializer(serializers.ModelSerializer):
 
     class Meta:
         model  = Risk
-        fields = ['id', 'name', 'description', 'weight', 'indicators', 'scores']
+        fields = ['id', 'name', 'description', 'indicators', 'scores']
         #               ✅ name

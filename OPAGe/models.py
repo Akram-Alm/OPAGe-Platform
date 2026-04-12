@@ -14,7 +14,7 @@ class IndicatorStatus(models.TextChoices):
 class Risk(models.Model):
     name = models.CharField(max_length=255)
     description = models.TextField()
-    weight = models.FloatField()
+    
     
     def ComputeScore(self):
         values = self.indicator_values.all()
