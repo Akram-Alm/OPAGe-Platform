@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 function Sidebar() {
     const links = [
         { path: '/dashboard',        label: 'Dashboard' },
+        { path: '/risk-management',  label: 'Risk Management'},
         { path: '/risk-assessment',  label: 'Risk Assessment (O-PAGe)' },
         { path: '/capacity',         label: 'Capacity (M-PAGe)' },
         { path: '/impact',           label: 'Impact Simulation (I-PAGe)' },

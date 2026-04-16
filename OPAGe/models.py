@@ -83,3 +83,32 @@ class RiskScore(models.Model):
 
     def __str__(self):
         return f"{self.risk.name} → {self.score} ({self.category})"
+
+class KeyPillar(models.Model):
+    name = models.CharField(max_length=255)
+    type = models.CharField(max_length=100, blank=True)
+
+    def __str__(self):
+        return self.name
+
+
+class RMM(models.Model):
+    risk        = models.ForeignKey(Risk, on_delete=models.CASCADE, related_name='rmms')
+    name        = models.CharField(max_length=255)
+    description = models.TextField(blank=True)
+
+    def __str__(self):
+        return f"{self.risk.name} — {self.name}"
+
+
+class RMMKeyPillarWeight(models.Model):
+    """Table de liaison RMM ↔ KeyPillar avec le poids"""
+    rmm        = models.ForeignKey(RMM, on_delete=models.CASCADE, related_name='kp_weights')
+    key_pillar = models.ForeignKey(KeyPillar, on_delete=models.CASCADE, related_name='rmm_weights')
+    weight     = models.FloatField()
+
+    class Meta:
+        unique_together = ('rmm', 'key_pillar')
+
+    def __str__(self):
+        return f"{self.rmm.name} × {self.key_pillar.name} = {self.weight}"
