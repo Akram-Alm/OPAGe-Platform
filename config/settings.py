@@ -81,7 +81,7 @@ DATABASES = {
         'NAME':     os.environ.get('DB_NAME',     'opage_db'),
         'USER':     os.environ.get('DB_USER',     'postgres'),
         'PASSWORD': os.environ.get('DB_PASSWORD', 'akramsql'),
-        'HOST':     os.environ.get('DB_HOST',     'localhost'),
+        'HOST':     os.environ.get('DB_HOST',     'db'),
         'PORT':     os.environ.get('DB_PORT',     '5432'),
     }
 }
