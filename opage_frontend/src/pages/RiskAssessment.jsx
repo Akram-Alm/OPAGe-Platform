@@ -3,7 +3,6 @@ import axios from 'axios';
 
 const API = axios.create({ baseURL: 'http://localhost:8000/api' });
 
-// ── Palette & tokens ──────────────────────────────────────────────────────────
 const C = {
   bg:       '#F0F2F7',
   surface:  '#FFFFFF',
@@ -12,379 +11,340 @@ const C = {
   primaryL: '#EEF3FF',
   text:     '#0F1523',
   muted:    '#64748B',
-  low:      { bg: '#DCFCE7', text: '#166534', dot: '#22C55E' },
-  moderate: { bg: '#FEF9C3', text: '#854D0E', dot: '#EAB308' },
-  high:     { bg: '#FFEDD5', text: '#9A3412', dot: '#F97316' },
-  critical: { bg: '#FEE2E2', text: '#991B1B', dot: '#EF4444' },
 };
 
-const levelStyle = (cat) => C[cat?.toLowerCase()] || C.low;
-
-const EMPTY_FORM = {
-  label: '', weight: '', status: 'POSITIVE',
-  val_min: '0', val_max: '10', raw_value: '',
+const LEVEL = {
+  LOW:      { color: '#166534', bg: '#DCFCE7', dot: '#22C55E' },
+  MODERATE: { color: '#854D0E', bg: '#FEF9C3', dot: '#EAB308' },
+  HIGH:     { color: '#9A3412', bg: '#FFEDD5', dot: '#F97316' },
+  CRITICAL: { color: '#991B1B', bg: '#FEE2E2', dot: '#EF4444' },
 };
 
-// ── Sub-components ────────────────────────────────────────────────────────────
+const pill = (bg, color) => ({
+  backgroundColor: bg, color,
+  padding: '2px 8px', borderRadius: 20,
+  fontSize: 11, fontWeight: 600, display: 'inline-block',
+});
 
 function LevelBadge({ category }) {
   if (!category) return null;
-  const s = levelStyle(category);
+  const l = LEVEL[category] || LEVEL.LOW;
   return (
     <span style={{
       display: 'inline-flex', alignItems: 'center', gap: 5,
-      backgroundColor: s.bg, color: s.text,
-      padding: '3px 10px', borderRadius: 20, fontSize: 12, fontWeight: 600,
+      backgroundColor: l.bg, color: l.color,
+      padding: '4px 14px', borderRadius: 20, fontSize: 14, fontWeight: 700,
     }}>
-      <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: s.dot }} />
+      <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: l.dot }} />
       {category}
     </span>
   );
 }
 
-function IndicatorRow({ ind }) {
-  const contribution = (ind.weight * ind.normalized_value).toFixed(4);
-  return (
-    <div style={s.indRow}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <span style={s.indName}>{ind.label}</span>
-        <span style={s.pill('#EEF3FF', '#2563EB')}>W: {(ind.weight * 100).toFixed(0)}%</span>
-        <span style={s.pill('#F3E8FF', '#7C3AED')}>{ind.status}</span>
-        <span style={s.pill('#F1F5F9', '#475569')}>
-          {ind.val_min} – {ind.val_max}
-        </span>
-      </div>
-      <div style={s.indMeta}>
-        <span>Raw <strong>{ind.raw_value}</strong></span>
-        <span style={{ color: C.primary, fontWeight: 700 }}>→</span>
-        <span>Normalized <strong>{Number(ind.normalized_value).toFixed(4)}</strong></span>
-        <span style={{ marginLeft: 'auto', color: C.muted, fontSize: 12 }}>
-          Contribution : <strong style={{ color: C.text }}>{contribution}</strong>
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function AddIndicatorModal({ risk, onClose, onSaved }) {
-  const [form, setForm]     = useState({ ...EMPTY_FORM });
-  const [error, setError]   = useState(null);
-  const [saving, setSaving] = useState(false);
-
-  const set = (k, v) => setForm(p => ({ ...p, [k]: v }));
-
-  const submit = async () => {
-    if (!form.label || !form.weight || form.raw_value === '') {
-      setError('Label, Weight et Raw Value sont obligatoires.');
-      return;
-    }
-    setSaving(true);
-    setError(null);
-    try {
-      await API.post('/indicators/', {
-        risk:      risk.id,
-        label:     form.label,
-        weight:    parseFloat(form.weight),
-        status:    form.status,
-        val_min:   parseFloat(form.val_min) || 0,
-        val_max:   parseFloat(form.val_max) || 10,
-        raw_value: parseFloat(form.raw_value),
-      });
-      onSaved();
-      onClose();
-    } catch (e) {
-      setError(e.response?.data ? JSON.stringify(e.response.data) : e.message);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <div style={s.overlay} onClick={onClose}>
-      <div style={s.modal} onClick={e => e.stopPropagation()}>
-        <div style={s.modalHeader}>
-          <div>
-            <p style={{ margin: 0, fontSize: 11, color: C.muted, fontWeight: 600, letterSpacing: 1 }}>
-              NOUVEAU INDICATEUR
-            </p>
-            <h3 style={{ margin: '2px 0 0', fontSize: 18, color: C.text }}>{risk.name}</h3>
-          </div>
-          <button onClick={onClose} style={s.closeBtn}>✕</button>
-        </div>
-
-        {error && <div style={s.errorBox}>{error}</div>}
-
-        <div style={s.formGrid}>
-          <div style={{ gridColumn: '1 / -1', ...s.field }}>
-            <label style={s.label}>Label *</label>
-            <input style={s.input} value={form.label}
-              onChange={e => set('label', e.target.value)}
-              placeholder="Ex : Data sensitivity level" />
-          </div>
-          <div style={s.field}>
-            <label style={s.label}>Weight (0 – 1) *</label>
-            <input style={s.input} type="number" value={form.weight}
-              onChange={e => set('weight', e.target.value)}
-              placeholder="0.25" min="0" max="1" step="0.01" />
-          </div>
-          <div style={s.field}>
-            <label style={s.label}>Status</label>
-            <select style={s.input} value={form.status}
-              onChange={e => set('status', e.target.value)}>
-              <option value="POSITIVE">POSITIVE</option>
-              <option value="NEGATIVE">NEGATIVE</option>
-              <option value="SPECIAL">SPECIAL</option>
-            </select>
-          </div>
-          <div style={s.field}>
-            <label style={s.label}>Val Min</label>
-            <input style={s.input} type="number" value={form.val_min}
-              onChange={e => set('val_min', e.target.value)} placeholder="0" />
-          </div>
-          <div style={s.field}>
-            <label style={s.label}>Val Max</label>
-            <input style={s.input} type="number" value={form.val_max}
-              onChange={e => set('val_max', e.target.value)} placeholder="10" />
-          </div>
-          <div style={{ gridColumn: '1 / -1', ...s.field }}>
-            <label style={s.label}>Raw Value *</label>
-            <input style={s.input} type="number" value={form.raw_value}
-              onChange={e => set('raw_value', e.target.value)}
-              placeholder="Ex : 2.1" step="0.1" />
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 8 }}>
-          <button onClick={onClose} style={s.cancelBtn}>Annuler</button>
-          <button onClick={submit} disabled={saving}
-            style={{ ...s.primaryBtn, opacity: saving ? 0.6 : 1 }}>
-            {saving ? 'Enregistrement…' : 'Ajouter l\'indicateur'}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function RiskCard({ risk, indicators, riskScore, onAddClick }) {
-  const [open, setOpen] = useState(true);
-  const riskInds = indicators.filter(i => i.risk === risk.id);
-
-  return (
-    <div style={s.card}>
-      {/* Card header */}
-      <div style={s.cardHeader}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <button onClick={() => setOpen(o => !o)} style={s.chevronBtn}>
-            <span style={{ display: 'inline-block', transform: open ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform .2s' }}>▶</span>
-          </button>
-          <div>
-            <h3 style={s.riskName}>{risk.name}</h3>
-            <p style={s.riskDesc}>{risk.description}</p>
-          </div>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          {riskScore
-            ? <LevelBadge category={riskScore.category} />
-            : <span style={{ fontSize: 12, color: C.muted }}>Aucun score</span>
-          }
-          {riskScore && (
-            <span style={s.scoreChip}>
-              {parseFloat(riskScore.score).toFixed(3)}
-            </span>
-          )}
-          <button onClick={() => onAddClick(risk)} style={s.addBtn}>
-            + Ajouter indicateur
-          </button>
-        </div>
-      </div>
-
-      {/* Indicators list */}
-      {open && (
-        <div style={{ marginTop: 4 }}>
-          {riskInds.length === 0
-            ? <p style={s.emptyMsg}>Aucun indicateur — clique sur « Ajouter indicateur »</p>
-            : riskInds.map(ind => <IndicatorRow key={ind.id} ind={ind} />)
-          }
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ── Main page ─────────────────────────────────────────────────────────────────
-
 export default function RiskAssessment() {
-  const [risks, setRisks]           = useState([]);
-  const [indicators, setIndicators] = useState([]);
-  const [riskScores, setRiskScores] = useState([]);
-  const [modal, setModal]           = useState(null); // risk object or null
-  const [error, setError]           = useState(null);
+  const [risks, setRisks]             = useState([]);
+  const [selectedRisk, setSelectedRisk] = useState(null);
+  const [indicators, setIndicators]   = useState([]);
+  const [riskScore, setRiskScore]     = useState(null);
+  const [inputValues, setInputValues] = useState({});
+  const [saving, setSaving]           = useState({});
+  const [error, setError]             = useState(null);
+  const [success, setSuccess]         = useState(null);
 
-  const load = useCallback(async () => {
+  // Charger les risques au démarrage
+  useEffect(() => {
+    API.get('/risks/')
+      .then(res => {
+        setRisks(res.data);
+        if (res.data.length > 0) setSelectedRisk(res.data[0]);
+      })
+      .catch(() => setError('Backend inaccessible. Lance le serveur Django.'));
+  }, []);
+
+  // Charger indicateurs + score quand le risque change
+  const loadData = useCallback(async (riskId) => {
+    if (!riskId) return;
     try {
-      const [r, i, sc] = await Promise.all([
-        API.get('/risks/'),
+      const [indRes, scoreRes] = await Promise.all([
         API.get('/indicators/'),
         API.get('/risk-scores/'),
       ]);
-      setRisks(r.data);
-      setIndicators(i.data);
-      setRiskScores(sc.data);
+      const filtered = indRes.data.filter(ind => ind.risk === riskId);
+      setIndicators(filtered);
+      setRiskScore(scoreRes.data.find(s => s.risk === riskId) || null);
+
+      // Pré-remplir les inputs avec les valeurs existantes
+      const init = {};
+      filtered.forEach(ind => {
+        init[ind.id] = ind.latest_value ? ind.latest_value.raw_value : '';
+      });
+      setInputValues(init);
     } catch {
-      setError('Impossible de contacter le backend. Lance python manage.py runserver');
+      setError('Erreur lors du chargement des données.');
     }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    if (selectedRisk) {
+      setError(null);
+      setSuccess(null);
+      loadData(selectedRisk.id);
+    }
+  }, [selectedRisk, loadData]);
 
-  // Score total = somme de tous les risk scores
-  const totalScore = riskScores.reduce((acc, rs) => acc + parseFloat(rs.score || 0), 0);
-
-  const getTotalLevel = (score) => {
-    if (score < 0.25) return 'LOW';
-    if (score < 0.50) return 'MODERATE';
-    if (score < 0.75) return 'HIGH';
-    return 'CRITICAL';
+  // Sauvegarder — crée un IndicatorValue
+  const handleSave = async (ind) => {
+    const val = inputValues[ind.id];
+    if (val === '' || val === null || val === undefined) {
+      setError(`Saisis une valeur pour "${ind.label}".`);
+      return;
+    }
+    setSaving(p => ({ ...p, [ind.id]: true }));
+    setError(null);
+    setSuccess(null);
+    try {
+      await API.post('/indicator-values/', {
+        indicator: ind.id,
+        raw_value: parseFloat(val),
+      });
+      setSuccess(`✓ Valeur de "${ind.label}" enregistrée. Score recalculé automatiquement.`);
+      await loadData(selectedRisk.id);
+    } catch (e) {
+      const msg = e.response?.data ? JSON.stringify(e.response.data) : e.message;
+      setError('Erreur : ' + msg);
+    } finally {
+      setSaving(p => ({ ...p, [ind.id]: false }));
+    }
   };
+
+  const doneCount    = indicators.filter(ind => ind.latest_value !== null && ind.latest_value !== undefined).length;
+  const pendingCount = indicators.length - doneCount;
+  const progressPct  = indicators.length > 0 ? (doneCount / indicators.length) * 100 : 0;
 
   return (
     <div style={s.page}>
-      {/* Page header */}
+
+      {/* Header */}
       <div style={s.pageHeader}>
         <div>
           <h1 style={s.pageTitle}>Risk Assessment</h1>
-          <p style={s.pageSubtitle}>O-PAGe · AI Risk Governance Platform</p>
+          <p style={s.pageSubtitle}>O-PAGe · Saisir les valeurs brutes des indicateurs</p>
         </div>
         <div style={s.headerStats}>
           <div style={s.stat}>
-            <span style={s.statVal}>{risks.length}</span>
-            <span style={s.statLabel}>Risques</span>
+            <span style={s.statVal}>{doneCount}</span>
+            <span style={s.statLabel}>Renseignés</span>
           </div>
-          <div style={s.statDivider} />
+          <div style={s.statDiv} />
+          <div style={s.stat}>
+            <span style={s.statVal}>{pendingCount}</span>
+            <span style={s.statLabel}>En attente</span>
+          </div>
+          <div style={s.statDiv} />
           <div style={s.stat}>
             <span style={s.statVal}>{indicators.length}</span>
-            <span style={s.statLabel}>Indicateurs</span>
-          </div>
-          <div style={s.statDivider} />
-          <div style={s.stat}>
-            <span style={s.statVal}>{riskScores.length}</span>
-            <span style={s.statLabel}>Scores calculés</span>
+            <span style={s.statLabel}>Total</span>
           </div>
         </div>
       </div>
 
-      {error && <div style={s.errorBox}>{error}</div>}
+      {/* Messages */}
+      {error   && <div style={s.errorBox}>{error}</div>}
+      {success && <div style={s.successBox}>{success}</div>}
 
+      {/* Aucun risque */}
       {risks.length === 0 && !error && (
         <div style={s.emptyState}>
-          Aucun risque trouvé. Ajoute d'abord un Risk dans{' '}
-          <a href="http://localhost:8000/admin" target="_blank" rel="noreferrer"
-            style={{ color: C.primary }}>Django Admin</a>.
+          Aucun risque trouvé. Le gestionnaire doit d'abord créer des risques dans{' '}
+          <strong>Risk Management</strong>.
         </div>
       )}
 
-      {/* Risk cards */}
-      {risks.map(risk => (
-        <RiskCard
-          key={risk.id}
-          risk={risk}
-          indicators={indicators}
-          riskScore={riskScores.find(sc => sc.risk === risk.id)}
-          onAddClick={setModal}
-        />
-      ))}
-
-      {/* Total Risk Score */}
-      {riskScores.length > 0 && (
-        <div style={s.totalCard}>
-          <div style={s.totalLeft}>
-            <p style={s.totalLabel}>RISK SCORE TOTAL</p>
-            <p style={s.totalSub}>Somme des scores de chaque risque</p>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-            <div style={{ textAlign: 'right' }}>
-              <p style={{ ...s.totalLabel, marginBottom: 4 }}>SCORE</p>
-              <p style={s.totalScore}>{totalScore.toFixed(3)}</p>
+      {/* Sélecteur de risque + progression */}
+      {risks.length > 0 && (
+        <div style={s.card}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
+            <div>
+              <p style={s.fieldLabel}>RISQUE ÉVALUÉ</p>
+              <select
+                value={selectedRisk?.id || ''}
+                onChange={e => {
+                  const r = risks.find(r => r.id === parseInt(e.target.value));
+                  setSelectedRisk(r);
+                }}
+                style={s.select}
+              >
+                {risks.map(r => (
+                  <option key={r.id} value={r.id}>{r.name}</option>
+                ))}
+              </select>
             </div>
-            <div style={s.totalDivider} />
-            <div style={{ textAlign: 'right' }}>
-              <p style={{ ...s.totalLabel, marginBottom: 4 }}>NIVEAU GLOBAL</p>
-              <LevelBadge category={getTotalLevel(totalScore)} />
-            </div>
+            {indicators.length > 0 && (
+              <div style={{ flex: 1, minWidth: 200 }}>
+                <p style={{ ...s.fieldLabel, marginBottom: 8 }}>
+                  PROGRESSION — {doneCount}/{indicators.length} indicateurs renseignés
+                </p>
+                <div style={s.progressTrack}>
+                  <div style={{ ...s.progressFill, width: `${progressPct}%` }} />
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {/* Modal */}
-      {modal && (
-        <AddIndicatorModal
-          risk={modal}
-          onClose={() => setModal(null)}
-          onSaved={load}
-        />
+      {/* Aucun indicateur */}
+      {selectedRisk && indicators.length === 0 && (
+        <div style={s.emptyState}>
+          Ce risque n'a aucun indicateur. Le gestionnaire doit en créer dans{' '}
+          <strong>Risk Management</strong>.
+        </div>
       )}
+
+      {/* Liste des indicateurs */}
+      {indicators.length > 0 && (
+        <div style={s.card}>
+          <h3 style={s.cardTitle}>Risk Indicators</h3>
+          {indicators.map(ind => {
+            const lv       = ind.latest_value;
+            const hasValue = lv !== null && lv !== undefined;
+            return (
+              <div key={ind.id} style={{
+                ...s.indRow,
+                borderLeft: `3px solid ${hasValue ? '#22C55E' : '#CBD5E1'}`,
+              }}>
+                {/* Informations indicateur */}
+                <div style={s.indInfo}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+                    <span style={s.indName}>{ind.label}</span>
+                    <span style={pill('#EEF3FF', '#2563EB')}>W: {(ind.weight * 100).toFixed(0)}%</span>
+                    <span style={pill('#F3E8FF', '#7C3AED')}>{ind.status}</span>
+                    <span style={pill('#F1F5F9', '#475569')}>Range: {ind.val_min} – {ind.val_max}</span>
+                    {hasValue
+                      ? <span style={pill('#DCFCE7', '#166534')}>✓ Valeur saisie</span>
+                      : <span style={pill('#FEF3C7', '#92400E')}>⏳ En attente</span>
+                    }
+                  </div>
+
+                  {/* Résultat raw → normalized */}
+                  {hasValue && lv && (
+                    <div style={s.valueDisplay}>
+                      <div style={s.valueBox}>
+                        <span style={s.valueLabel}>Raw Value</span>
+                        <span style={s.valueNum}>{lv.raw_value}</span>
+                      </div>
+                      <span style={{ color: C.primary, fontWeight: 700, fontSize: 20, alignSelf: 'center' }}>→</span>
+                      <div style={s.valueBox}>
+                        <span style={s.valueLabel}>Normalized</span>
+                        <span style={s.valueNum}>{Number(lv.normalized_value).toFixed(4)}</span>
+                      </div>
+                      <div style={s.valueBox}>
+                        <span style={s.valueLabel}>Contribution</span>
+                        <span style={{ ...s.valueNum, color: C.primary }}>
+                          {(ind.weight * lv.normalized_value).toFixed(4)}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Input + slider + bouton */}
+                <div style={s.inputGroup}>
+                  <input
+                    type="number"
+                    value={inputValues[ind.id] ?? ''}
+                    onChange={e => setInputValues(p => ({ ...p, [ind.id]: e.target.value }))}
+                    style={s.numInput}
+                    placeholder={`${ind.val_min}–${ind.val_max}`}
+                    min={ind.val_min}
+                    max={ind.val_max}
+                    step="0.1"
+                  />
+                  <input
+                    type="range"
+                    value={inputValues[ind.id] !== '' && inputValues[ind.id] !== undefined
+                      ? inputValues[ind.id]
+                      : ind.val_min}
+                    onChange={e => setInputValues(p => ({ ...p, [ind.id]: e.target.value }))}
+                    style={s.slider}
+                    min={ind.val_min}
+                    max={ind.val_max}
+                    step="0.1"
+                  />
+                  <button
+                    onClick={() => handleSave(ind)}
+                    disabled={!!saving[ind.id]}
+                    style={{ ...s.saveBtn, opacity: saving[ind.id] ? 0.6 : 1 }}
+                  >
+                    {saving[ind.id] ? '…' : hasValue ? 'Mettre à jour' : 'Valider'}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Risk Score total */}
+      {riskScore && (
+        <div style={{
+          ...s.resultCard,
+          backgroundColor: (LEVEL[riskScore.category] || LEVEL.LOW).bg,
+        }}>
+          <div>
+            <p style={s.resultLabel}>COMPUTED RISK SCORE</p>
+            <p style={{ ...s.resultScore, color: (LEVEL[riskScore.category] || LEVEL.LOW).color }}>
+              {parseFloat(riskScore.score).toFixed(3)}
+            </p>
+          </div>
+          <div style={{ textAlign: 'center' }}>
+            <p style={s.resultLabel}>INDICATEURS RENSEIGNÉS</p>
+            <p style={{ ...s.resultScore, color: (LEVEL[riskScore.category] || LEVEL.LOW).color }}>
+              {doneCount}/{indicators.length}
+            </p>
+          </div>
+          <div style={{ textAlign: 'right' }}>
+            <p style={s.resultLabel}>RISK LEVEL</p>
+            <LevelBadge category={riskScore.category} />
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
 
-// ── Styles ────────────────────────────────────────────────────────────────────
-
 const s = {
-  // Layout
-  page:        { marginLeft: 240, padding: '36px 40px', backgroundColor: C.bg, minHeight: '100vh', fontFamily: 'system-ui, sans-serif' },
-  pageHeader:  { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 28 },
-  pageTitle:   { margin: 0, fontSize: 26, fontWeight: 700, color: C.text },
-  pageSubtitle:{ margin: '4px 0 0', fontSize: 13, color: C.muted },
-
-  // Header stats
-  headerStats: { display: 'flex', alignItems: 'center', gap: 0, backgroundColor: C.surface, borderRadius: 12, border: `1px solid ${C.border}`, padding: '12px 20px' },
-  stat:        { display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '0 16px' },
-  statVal:     { fontSize: 22, fontWeight: 700, color: C.text },
-  statLabel:   { fontSize: 11, color: C.muted, fontWeight: 600, marginTop: 2 },
-  statDivider: { width: 1, height: 36, backgroundColor: C.border },
-
-  // Cards
-  card:        { backgroundColor: C.surface, borderRadius: 14, border: `1px solid ${C.border}`, padding: 20, marginBottom: 16, boxShadow: '0 1px 4px rgba(0,0,0,0.05)' },
-  cardHeader:  { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 },
-  riskName:    { margin: 0, fontSize: 16, fontWeight: 700, color: C.text },
-  riskDesc:    { margin: '2px 0 0', fontSize: 12, color: C.muted },
-
-  // Buttons
-  chevronBtn:  { background: 'none', border: 'none', cursor: 'pointer', color: C.muted, fontSize: 12, padding: 4 },
-  addBtn:      { backgroundColor: C.primary, color: '#fff', border: 'none', padding: '8px 14px', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer' },
-  closeBtn:    { background: 'none', border: 'none', fontSize: 18, cursor: 'pointer', color: C.muted, lineHeight: 1 },
-  primaryBtn:  { backgroundColor: C.primary, color: '#fff', border: 'none', padding: '10px 20px', borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: 'pointer' },
-  cancelBtn:   { backgroundColor: '#F1F5F9', color: C.text, border: 'none', padding: '10px 20px', borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: 'pointer' },
-
-  // Score chips
-  scoreChip:   { backgroundColor: C.primaryL, color: C.primary, fontWeight: 700, fontSize: 15, padding: '4px 12px', borderRadius: 8 },
-
-  // Indicator rows
-  indRow:      { padding: '12px 0', borderBottom: `1px solid ${C.border}` },
-  indName:     { fontSize: 14, fontWeight: 600, color: C.text },
-  indMeta:     { display: 'flex', alignItems: 'center', gap: 20, marginTop: 6, fontSize: 13, color: C.muted },
-  pill:        (bg, color) => ({ backgroundColor: bg, color, padding: '2px 8px', borderRadius: 20, fontSize: 11, fontWeight: 600 }),
-
-  // Modal
-  overlay:     { position: 'fixed', inset: 0, backgroundColor: 'rgba(15,21,35,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 999 },
-  modal:       { backgroundColor: C.surface, borderRadius: 16, padding: 28, width: 520, maxWidth: '95vw', boxShadow: '0 20px 60px rgba(0,0,0,0.2)' },
-  modalHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 },
-  formGrid:    { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 20 },
-  field:       { display: 'flex', flexDirection: 'column', gap: 5 },
-  label:       { fontSize: 12, fontWeight: 600, color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
-  input:       { padding: '9px 12px', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: 14, color: C.text, outline: 'none', backgroundColor: '#FAFBFC' },
-
-  // Messages
-  errorBox:    { backgroundColor: '#FEE2E2', border: '1px solid #FECACA', color: '#991B1B', padding: '12px 16px', borderRadius: 10, marginBottom: 16, fontSize: 13 },
-  emptyState:  { backgroundColor: '#FFF9E6', border: '1px solid #FDE68A', color: '#92400E', padding: '14px 18px', borderRadius: 10, fontSize: 13, marginBottom: 16 },
-  emptyMsg:    { color: C.muted, fontSize: 13, fontStyle: 'italic', padding: '10px 0 0' },
-
-  // Total card
-  totalCard:   { backgroundColor: C.text, borderRadius: 14, padding: '24px 28px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
-  totalLeft:   {},
-  totalLabel:  { margin: 0, fontSize: 11, color: 'rgba(255,255,255,0.5)', fontWeight: 700, letterSpacing: 1 },
-  totalSub:    { margin: '4px 0 0', fontSize: 12, color: 'rgba(255,255,255,0.35)' },
-  totalScore:  { margin: 0, fontSize: 36, fontWeight: 800, color: '#fff' },
-  totalDivider:{ width: 1, height: 50, backgroundColor: 'rgba(255,255,255,0.15)' },
+  page:         { marginLeft: 240, padding: '36px 40px', backgroundColor: C.bg, minHeight: '100vh', fontFamily: 'system-ui, sans-serif' },
+  pageHeader:   { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20, flexWrap: 'wrap', gap: 16 },
+  pageTitle:    { margin: 0, fontSize: 26, fontWeight: 700, color: C.text },
+  pageSubtitle: { margin: '4px 0 0', fontSize: 13, color: C.muted },
+  headerStats:  { display: 'flex', alignItems: 'center', backgroundColor: C.surface, borderRadius: 12, border: `1px solid ${C.border}`, padding: '12px 20px' },
+  stat:         { display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '0 16px' },
+  statVal:      { fontSize: 22, fontWeight: 700, color: C.text },
+  statLabel:    { fontSize: 11, color: C.muted, fontWeight: 600, marginTop: 2 },
+  statDiv:      { width: 1, height: 36, backgroundColor: C.border },
+  card:         { backgroundColor: C.surface, borderRadius: 14, border: `1px solid ${C.border}`, padding: 20, marginBottom: 16, boxShadow: '0 1px 4px rgba(0,0,0,0.04)' },
+  cardTitle:    { fontSize: 15, fontWeight: 700, color: C.text, margin: '0 0 16px' },
+  fieldLabel:   { margin: '0 0 6px', fontSize: 11, fontWeight: 700, color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
+  select:       { padding: '9px 14px', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: 14, color: C.text, outline: 'none', minWidth: 220, backgroundColor: C.surface },
+  progressTrack:{ height: 8, backgroundColor: C.border, borderRadius: 4, overflow: 'hidden' },
+  progressFill: { height: '100%', backgroundColor: '#22C55E', borderRadius: 4, transition: 'width .5s ease' },
+  indRow:       { display: 'flex', alignItems: 'center', gap: 16, padding: '16px 14px', marginBottom: 10, borderRadius: 10, backgroundColor: '#FAFBFC', border: `1px solid ${C.border}`, flexWrap: 'wrap' },
+  indInfo:      { flex: 1, minWidth: 220 },
+  indName:      { fontSize: 14, fontWeight: 700, color: C.text },
+  valueDisplay: { display: 'flex', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' },
+  valueBox:     { display: 'flex', flexDirection: 'column', gap: 2 },
+  valueLabel:   { fontSize: 10, fontWeight: 700, color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
+  valueNum:     { fontSize: 17, fontWeight: 700, color: C.text },
+  inputGroup:   { display: 'flex', alignItems: 'center', gap: 10, minWidth: 300 },
+  numInput:     { width: 90, padding: '8px 10px', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: 14, color: C.text, outline: 'none', textAlign: 'center' },
+  slider:       { flex: 1, accentColor: C.primary, minWidth: 100 },
+  saveBtn:      { backgroundColor: C.primary, color: '#fff', border: 'none', padding: '9px 16px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' },
+  errorBox:     { backgroundColor: '#FEE2E2', border: '1px solid #FECACA', color: '#991B1B', padding: '12px 16px', borderRadius: 10, marginBottom: 16, fontSize: 13 },
+  successBox:   { backgroundColor: '#DCFCE7', border: '1px solid #86EFAC', color: '#166534', padding: '12px 16px', borderRadius: 10, marginBottom: 16, fontSize: 13 },
+  emptyState:   { backgroundColor: '#FFF9E6', border: '1px solid #FDE68A', color: '#92400E', padding: '14px 18px', borderRadius: 10, fontSize: 13, marginBottom: 16 },
+  resultCard:   { borderRadius: 14, padding: '24px 32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: `1px solid ${C.border}`, flexWrap: 'wrap', gap: 16 },
+  resultLabel:  { margin: '0 0 8px', fontSize: 11, fontWeight: 700, letterSpacing: 1, color: C.muted },
+  resultScore:  { margin: 0, fontSize: 36, fontWeight: 800 },
 };

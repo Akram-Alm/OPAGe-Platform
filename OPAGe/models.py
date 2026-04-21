@@ -14,14 +14,14 @@ class IndicatorStatus(models.TextChoices):
 
 class Risk(models.Model):
     name        = models.CharField(max_length=255)
-    description = models.TextField()
+    description = models.TextField(blank=True)
 
     def compute_score(self):
-        """Agrégation pondérée de tous les indicateurs du risque"""
-        indicators = self.indicators.all()
         total = 0.0
-        for ind in indicators:
-            total += ind.weight * ind.normalized_value
+        for ind in self.indicators.all():
+            iv = ind.indicator_values.order_by('-created_at').first()
+            if iv:
+                total += ind.weight * iv.normalized_value
         return round(total, 4)
 
     def __str__(self):
@@ -29,40 +29,43 @@ class Risk(models.Model):
 
 
 class Indicator(models.Model):
-    risk             = models.ForeignKey(Risk, on_delete=models.CASCADE, related_name='indicators')
-    label            = models.CharField(max_length=255)
-    weight           = models.FloatField()
-    status           = models.CharField(max_length=20, choices=IndicatorStatus.choices)
-    val_min          = models.FloatField()
-    val_max          = models.FloatField()
+    risk    = models.ForeignKey(Risk, on_delete=models.CASCADE, related_name='indicators')
+    label   = models.CharField(max_length=255)
+    weight  = models.FloatField()
+    status  = models.CharField(max_length=20, choices=IndicatorStatus.choices)
+    val_min = models.FloatField(default=0)
+    val_max = models.FloatField(default=10)
+
+    def __str__(self):
+        return self.label
+
+
+class IndicatorValue(models.Model):
+    indicator        = models.ForeignKey(Indicator, on_delete=models.CASCADE, related_name='indicator_values')
     raw_value        = models.FloatField()
     normalized_value = models.FloatField(blank=True, default=0.0)
+    created_at       = models.DateTimeField(auto_now_add=True)
 
     def normalize(self):
-        """Normalisation selon le statut — appelée automatiquement au save()"""
-        if self.status == IndicatorStatus.POSITIVE:
+        if self.indicator.status == IndicatorStatus.POSITIVE:
             return self.raw_value
-        elif self.status == IndicatorStatus.NEGATIVE:
+        elif self.indicator.status == IndicatorStatus.NEGATIVE:
             return 1 - self.raw_value
-        else:  # SPECIAL
+        else:
             return self.raw_value
 
     def save(self, *args, **kwargs):
-        # 1. Calcul automatique de normalized_value
+        # 1. Normaliser automatiquement
         self.normalized_value = self.normalize()
         super().save(*args, **kwargs)
 
-        # 2. Recalcul automatique du RiskScore après chaque Indicator sauvegardé
-        score_value = self.risk.compute_score()
+        # 2. Recalculer le RiskScore automatiquement
+        risk        = self.indicator.risk
+        score_value = risk.compute_score()
         category    = self._categorize(score_value)
-
-        # Créer ou mettre à jour le RiskScore du risque
         RiskScore.objects.update_or_create(
-            risk=self.risk,
-            defaults={
-                'score':    score_value,
-                'category': category,
-            }
+            risk=risk,
+            defaults={'score': score_value, 'category': category}
         )
 
     def _categorize(self, score):
@@ -72,17 +75,18 @@ class Indicator(models.Model):
         return RiskLevel.CRITICAL
 
     def __str__(self):
-        return self.label
+        return f"{self.indicator.label} = {self.raw_value}"
 
 
 class RiskScore(models.Model):
     risk            = models.ForeignKey(Risk, on_delete=models.CASCADE, related_name='scores')
     score           = models.FloatField()
     category        = models.CharField(max_length=20, choices=RiskLevel.choices)
-    calculated_date = models.DateTimeField(auto_now=True)  # mis à jour à chaque recalcul
+    calculated_date = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return f"{self.risk.name} → {self.score} ({self.category})"
+
 
 class KeyPillar(models.Model):
     name = models.CharField(max_length=255)
@@ -102,7 +106,6 @@ class RMM(models.Model):
 
 
 class RMMKeyPillarWeight(models.Model):
-    """Table de liaison RMM ↔ KeyPillar avec le poids"""
     rmm        = models.ForeignKey(RMM, on_delete=models.CASCADE, related_name='kp_weights')
     key_pillar = models.ForeignKey(KeyPillar, on_delete=models.CASCADE, related_name='rmm_weights')
     weight     = models.FloatField()
