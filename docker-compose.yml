@@ -40,10 +40,10 @@ services:
   # ── Conteneur React ───────────────────────────────
   frontend:
     image: node:20-alpine
-    container_name: opage_frontend
+    container_name: PAGe_frontend
     working_dir: /app
     volumes:
-      - ./opage_frontend:/app
+      - ./PAGe_frontend:/app
     ports:
       - "3000:3000"
     command: sh -c "npm install && npm start"
