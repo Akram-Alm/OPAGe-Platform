@@ -8,9 +8,9 @@
 
 | Module | Description | Statut |
 |--------|-------------|--------|
-| **O-PAGe** | Évaluation et scoring des risques algorithmiques | ✅ En cours |
+| **O-PAGe** | Évaluation et scoring des risques algorithmiques |  Terminé |
 | **M-PAGe** | Analyse de capacité | 🔜 À venir |
-| **I-PAGe** | Simulation d'impact | 🔜 À venir |
+| **I-PAGe** | Simulation d'impact | En cours |
 
 ---
 
