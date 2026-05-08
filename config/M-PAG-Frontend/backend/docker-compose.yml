@@ -1,0 +1,26 @@
+version: '3.9'
+
+services:
+  # M-PAGe backend uses the same PostgreSQL as O-PAGe
+  # Make sure O-PAGe docker-compose is running first (provides the DB)
+
+  mpage_backend:
+    build: .
+    container_name: mpage_backend
+    restart: always
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8001"
+    volumes:
+      - .:/app
+    ports:
+      - "8001:8001"
+    environment:
+      DB_NAME:     opage_db
+      DB_USER:     postgres
+      DB_PASSWORD: akramsql
+      DB_HOST:     host.docker.internal
+      DB_PORT:     5432
+      OPAGE_API_URL: http://host.docker.internal:8000/api
+    # If running O-PAGe in Docker too, use the network:
+    # network_mode: "host"
