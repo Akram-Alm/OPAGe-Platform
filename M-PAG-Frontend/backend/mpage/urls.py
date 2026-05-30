@@ -1,6 +1,7 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 from . import views
+from . import ipage_views
 
 router = DefaultRouter()
 router.register(r'pillars',      views.KeyPillarViewSet)
@@ -15,6 +16,13 @@ router.register(r'readiness-levels', views.ReadinessLevelViewSet)
 router.register(r'rmmc-results', views.RMMCResultViewSet)
 router.register(r'rmc-results',  views.RMCResultViewSet)
 router.register(r'gpm-results',  views.GPMResultViewSet)
+router.register(r'users',        views.UserViewSet)
+
+# I-PAGe routes
+router.register(r'ipage/indicators',  ipage_views.IPageIndicatorViewSet)
+router.register(r'ipage/mechanisms',  ipage_views.IPageMechanismViewSet)
+router.register(r'ipage/scenarios',   ipage_views.IPageScenarioViewSet)
+router.register(r'ipage/simulations', ipage_views.IPageSimulationViewSet)
 
 urlpatterns = [
     # Auth
@@ -32,4 +40,8 @@ urlpatterns = [
     path('opage/risk-scores/',     views.opage_risk_scores,      name='opage-risk-scores'),
     path('opage/indicators/',      views.opage_indicators,       name='opage-indicators'),
     path('opage/indicator-values/', views.opage_indicator_values, name='opage-indicator-values'),
+
+    # I-PAGe bootstrap
+    path('ipage/bootstrap/', ipage_views.ipage_bootstrap, name='ipage-bootstrap'),
 ] + router.urls
+

@@ -22,7 +22,7 @@ export function Login() {
     if (success) {
       navigate('/dashboard');
     } else {
-      setError('Identifiants invalides.');
+      setError('Invalid credentials.');
     }
   };
 
@@ -40,8 +40,8 @@ export function Login() {
         <div className="bg-white rounded-2xl shadow-xl p-8">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-2">
-                Nom d'utilisateur
+                  <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-2">
+                    Username
               </label>
               <input
                 id="username"
@@ -54,8 +54,8 @@ export function Login() {
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-                Mot de passe
+                  <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+                    Password
               </label>
               <input
                 id="password"
@@ -78,7 +78,7 @@ export function Login() {
               className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 font-medium"
             >
               <LogIn className="w-5 h-5" />
-              Se connecter
+              Sign in
             </button>
           </form>
         </div>

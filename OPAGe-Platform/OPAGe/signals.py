@@ -7,7 +7,7 @@ from django.dispatch import receiver
 
 
 def init_opage_data():
-    """Initialise les données O-PAGe depuis le fichier SQL si présent."""
+    """Initialize O-PAGe data from the SQL file if present."""
     db_path = Path(settings.BASE_DIR) / 'db.sqlite3'
     sql_script_path = Path(__file__).resolve().parent / 'init_opage_seed.sql'
 

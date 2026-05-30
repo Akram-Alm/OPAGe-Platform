@@ -35,8 +35,8 @@ export function AddEditDimensionModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!pillarId && !dimension) {
-      toast.error('Impossible de créer la dimension : pilier M-PAGe introuvable');
+      if (!pillarId && !dimension) {
+      toast.error('Cannot create dimension: M-PAGe pillar not found');
       return;
     }
 
@@ -44,18 +44,18 @@ export function AddEditDimensionModal({
     try {
       if (dimension) {
         await dimensionsApi.update(dimension.id, { name, code });
-        toast.success('Dimension modifiée avec succès');
+        toast.success('Dimension updated successfully');
       } else {
         if (!pillarId) {
-          throw new Error('Pilier M-PAGe manquant');
+          throw new Error('M-PAGe pillar missing');
         }
         await dimensionsApi.create({ pillar: pillarId, name, code });
-        toast.success('Dimension ajoutée avec succès');
+        toast.success('Dimension added successfully');
       }
       onSuccess();
       onClose();
     } catch (error: any) {
-      toast.error(error.message || 'Erreur lors de la sauvegarde de la dimension');
+      toast.error(error.message || 'Error saving dimension');
     } finally {
       setIsSubmitting(false);
     }
@@ -66,7 +66,7 @@ export function AddEditDimensionModal({
       <div className="bg-white rounded-lg shadow-xl max-w-md w-full m-4">
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
           <h2 className="text-xl font-semibold text-gray-900">
-            {dimension ? 'Modifier' : 'Ajouter'} une dimension
+            {dimension ? 'Edit' : 'Add'} dimension
           </h2>
           <button
             onClick={onClose}
@@ -80,7 +80,7 @@ export function AddEditDimensionModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Pilier
+              Pillar
             </label>
             <input
               type="text"
@@ -113,7 +113,7 @@ export function AddEditDimensionModal({
               htmlFor="dimension-name"
               className="block text-sm font-medium text-gray-700 mb-2"
             >
-              Nom de la dimension <span className="text-red-500">*</span>
+              Dimension name <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
@@ -121,7 +121,7 @@ export function AddEditDimensionModal({
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Ex: Structure de gouvernance"
+              placeholder="Ex: Governance structure"
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -133,7 +133,7 @@ export function AddEditDimensionModal({
               disabled={isSubmitting}
               className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
             >
-              Annuler
+              Cancel
             </button>
             <button
               type="submit"
@@ -141,7 +141,7 @@ export function AddEditDimensionModal({
               className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
             >
               {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-              {isSubmitting ? 'Enregistrement...' : 'Enregistrer'}
+              {isSubmitting ? 'Saving...' : 'Save'}
             </button>
           </div>
         </form>

@@ -19,7 +19,7 @@ export function CampaignList() {
       const data = await campaignsApi.list();
       setCampaigns(data);
     } catch (error) {
-      console.error("Erreur lors du chargement des campagnes", error);
+      console.error("Error loading campaigns", error);
     } finally {
       setLoading(false);
     }
@@ -37,8 +37,8 @@ export function CampaignList() {
       a.remove();
       window.URL.revokeObjectURL(url);
     } catch (error) {
-      console.error("Erreur lors de l'export", error);
-      alert("Erreur lors de la génération du modèle Excel.");
+      console.error("Error exporting template", error);
+      alert("Error generating Excel template.");
     }
   };
 
@@ -54,11 +54,11 @@ export function CampaignList() {
     setImportingId(selectedCampaignId);
     try {
       const res = await campaignsApi.importResponses(selectedCampaignId, file);
-      alert(`Import réussi : ${res.message}`);
+      alert(`Import successful: ${res.message}`);
       fetchCampaigns(); // Refresh to update progress
     } catch (error: any) {
-      console.error("Erreur d'importation", error);
-      alert(`Erreur d'importation : ${error.message || "Veuillez vérifier le format du fichier."}`);
+      console.error("Error importing file", error);
+      alert(`Import error: ${error.message || "Please verify the file format."}`);
     } finally {
       setImportingId(null);
       setSelectedCampaignId(null);
@@ -67,15 +67,15 @@ export function CampaignList() {
   };
 
   const handleCreateCampaign = async () => {
-    const name = prompt("Nom de la nouvelle campagne :");
+    const name = prompt("New campaign name:");
     if (!name) return;
     
     try {
       await campaignsApi.create({ name, organization: "ENSIAS" });
       fetchCampaigns();
     } catch (error) {
-      console.error("Erreur creation campagne", error);
-      alert("Erreur lors de la création de la campagne.");
+      console.error("Error creating campaign", error);
+      alert("Error creating campaign.");
     }
   };
 
@@ -83,31 +83,31 @@ export function CampaignList() {
     try {
       setImportingId(id); // Use importingId as a loading state for compute too
       await campaignsApi.compute(id);
-      alert("Calculs terminés ! Vous pouvez voir les résultats.");
+      alert("Calculations complete! You can now view the results.");
       fetchCampaigns();
     } catch (error) {
-      console.error("Erreur calculs", error);
-      alert("Erreur lors du calcul des résultats.");
+      console.error("Error computing results", error);
+      alert("Error computing results.");
     } finally {
       setImportingId(null);
     }
   };
 
   const handleDeleteCampaign = async (id: number) => {
-    const confirmed = confirm('Voulez-vous vraiment supprimer cette campagne ?');
+    const confirmed = confirm('Are you sure you want to delete this campaign?');
     if (!confirmed) return;
 
     try {
       await campaignsApi.delete(id);
-      alert('Campagne supprimée.');
+      alert('Campaign deleted.');
       fetchCampaigns();
     } catch (error) {
-      console.error('Erreur suppression campagne', error);
-      alert('Erreur lors de la suppression de la campagne.');
+      console.error('Error deleting campaign', error);
+      alert('Error deleting campaign.');
     }
   };
 
-  if (loading) return <div className="p-8">Chargement...</div>;
+  if (loading) return <div className="p-8">Loading...</div>;
 
   return (
     <div className="p-8">
@@ -115,10 +115,10 @@ export function CampaignList() {
         <div className="flex justify-between items-center">
           <div>
             <h1 className="text-3xl font-semibold text-gray-900">
-              Mes campagnes d'évaluation
+              My Evaluation Campaigns
             </h1>
             <p className="text-gray-600 mt-2">
-              Gérez vos évaluations de capacité institutionnelle
+              Manage your institutional capacity assessments
             </p>
           </div>
           <button
@@ -126,7 +126,7 @@ export function CampaignList() {
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
           >
             <ArrowRight className="w-4 h-4 rotate-[-90deg]" />
-            Nouvelle Campagne
+            New Campaign
           </button>
         </div>
       </div>
@@ -146,7 +146,7 @@ export function CampaignList() {
                   <div className="flex items-center gap-2">
                     <Calendar className="w-4 h-4" />
                     <span>
-                      Lancée le{' '}
+                      Launched on{' '}
                       {new Date(campaign.launch_date || new Date()).toLocaleDateString('fr-FR')}
                     </span>
                   </div>
@@ -155,7 +155,7 @@ export function CampaignList() {
                       <>
                         <CheckCircle className="w-4 h-4 text-green-600" />
                         <span className="text-green-600 font-medium">
-                          Complétée
+                          Completed
                         </span>
                       </>
                     ) : (
@@ -199,7 +199,7 @@ export function CampaignList() {
                       className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
                     >
                       <CheckCircle className="w-4 h-4" />
-                      Voir les résultats
+                      View Results
                     </Link>
                     <button
                       onClick={() => handleDeleteCampaign(campaign.id)}
@@ -215,7 +215,7 @@ export function CampaignList() {
                       disabled
                     >
                       <Clock className="w-4 h-4" />
-                      Pas de réponses
+                      No Responses
                     </button>
                     <button
                       onClick={() => handleImportClick(campaign.id)}
@@ -240,7 +240,7 @@ export function CampaignList() {
                     className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
                   >
                     <Download className="w-4 h-4" />
-                    Modèle
+                    Template
                   </button>
                   <button
                     onClick={() => handleImportClick(campaign.id)}

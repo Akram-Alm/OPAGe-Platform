@@ -41,15 +41,15 @@ export function AddEditFactorModal({
     try {
       if (factor) {
         await factorsApi.update(factor.id, { name, code });
-        toast.success('Facteur modifié avec succès');
+        toast.success('Factor updated successfully');
       } else {
         await factorsApi.create({ dimension: dimensionId!, name, code });
-        toast.success('Facteur ajouté avec succès');
+        toast.success('Factor added successfully');
       }
       onSuccess();
       onClose();
     } catch (error: any) {
-      toast.error(error.message || 'Erreur lors de la sauvegarde du facteur');
+      toast.error(error.message || 'Error saving factor');
     } finally {
       setIsSubmitting(false);
     }
@@ -60,7 +60,7 @@ export function AddEditFactorModal({
       <div className="bg-white rounded-lg shadow-xl max-w-md w-full m-4">
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
           <h2 className="text-xl font-semibold text-gray-900">
-            {factor ? 'Modifier' : 'Ajouter'} un facteur
+            {factor ? 'Edit' : 'Add'} factor
           </h2>
           <button
             onClick={onClose}
@@ -107,7 +107,7 @@ export function AddEditFactorModal({
               htmlFor="factor-name"
               className="block text-sm font-medium text-gray-700 mb-2"
             >
-              Nom du facteur <span className="text-red-500">*</span>
+              Factor name <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
@@ -115,7 +115,7 @@ export function AddEditFactorModal({
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Ex: Comité de supervision IA"
+              placeholder="e.g. AI oversight committee"
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -127,7 +127,7 @@ export function AddEditFactorModal({
               disabled={isSubmitting}
               className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
             >
-              Annuler
+              Cancel
             </button>
             <button
               type="submit"
@@ -135,7 +135,7 @@ export function AddEditFactorModal({
               className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
             >
               {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-              {isSubmitting ? 'Enregistrement...' : 'Enregistrer'}
+              {isSubmitting ? 'Saving...' : 'Save'}
             </button>
           </div>
         </form>

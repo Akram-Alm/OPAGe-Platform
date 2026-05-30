@@ -5,13 +5,13 @@ import { AlertTriangle, RefreshCw, ShieldAlert, Activity } from 'lucide-react';
 const getCategoryColor = (category: string) => {
   switch (category?.toUpperCase()) {
     case 'LOW':
-      return { bg: 'bg-green-100', text: 'text-green-800', label: 'Faible' };
+      return { bg: 'bg-green-100', text: 'text-green-800', label: 'Low' };
     case 'MODERATE':
-      return { bg: 'bg-yellow-100', text: 'text-yellow-800', label: 'Modéré' };
+      return { bg: 'bg-yellow-100', text: 'text-yellow-800', label: 'Moderate' };
     case 'HIGH':
-      return { bg: 'bg-orange-100', text: 'text-orange-800', label: 'Élevé' };
+      return { bg: 'bg-orange-100', text: 'text-orange-800', label: 'High' };
     case 'CRITICAL':
-      return { bg: 'bg-red-100', text: 'text-red-800', label: 'Critique' };
+      return { bg: 'bg-red-100', text: 'text-red-800', label: 'Critical' };
     default:
       return { bg: 'bg-gray-100', text: 'text-gray-800', label: 'N/A' };
   }
@@ -56,7 +56,7 @@ export function OPageRiskManagement() {
       const data = await opageApi.risks();
       setRisks(Array.isArray(data) ? data : (data as any).results || []);
     } catch (e: any) {
-      setError(e.message || 'Impossible de récupérer les risques depuis O-PAGe');
+      setError(e.message || 'Unable to retrieve risks from O-PAGe');
     } finally {
       setLoading(false);
     }
@@ -72,13 +72,13 @@ export function OPageRiskManagement() {
       const data = await opageApi.keyPillars();
       setKeyPillars(Array.isArray(data) ? data : (data as any).results || []);
     } catch (e: any) {
-      console.error('Impossible de récupérer les Key Pillars O-PAGe', e);
+      console.error('Unable to retrieve O-PAGe Key Pillars', e);
     }
   };
 
   const createRisk = async () => {
     if (!newRiskName.trim()) {
-      setError('Le nom du risque est obligatoire.');
+      setError('Risk name is required.');
       return;
     }
     setSubmitLoading(true);
@@ -90,13 +90,13 @@ export function OPageRiskManagement() {
         name: newRiskName.trim(),
         description: newRiskDescription.trim(),
       });
-      setSuccessMessage('Nouveau risque créé avec succès.');
+      setSuccessMessage('New risk created successfully.');
       setShowCreateRisk(false);
       setNewRiskName('');
       setNewRiskDescription('');
       fetchRisks();
     } catch (e: any) {
-      setError(e.message || 'Impossible de créer le risque.');
+      setError(e.message || 'Unable to create risk.');
     } finally {
       setSubmitLoading(false);
     }
@@ -131,14 +131,14 @@ export function OPageRiskManagement() {
         console.warn('Could not auto-create M-PAGe pillar:', e);
       }
 
-      setSuccessMessage('Nouveau Key Pillar créé avec succès. Utilisez "Configuration Référentiel" pour ajouter des dimensions.');
+      setSuccessMessage('New Key Pillar created successfully. Use "Reference Configuration" to add dimensions.');
       setShowCreatePillar(false);
       setNewPillarName('');
       setNewPillarType('');
       fetchRisks();
       fetchKeyPillars();
     } catch (e: any) {
-      setError(e.message || 'Impossible de créer le Key Pillar.');
+      setError(e.message || 'Unable to create Key Pillar.');
     } finally {
       setSubmitLoading(false);
     }
@@ -158,18 +158,18 @@ export function OPageRiskManagement() {
 
   const createIndicator = async () => {
     if (!selectedRiskForIndicator) {
-      setError('Aucun risque sélectionné pour l\'indicateur.');
+      setError('No risk selected for the indicator.');
       return;
     }
     if (!newIndicatorLabel.trim()) {
-      setError('Le libellé de l\'indicateur est obligatoire.');
+      setError('Indicator label is mandatory.');
       return;
     }
     const weight = parseFloat(newIndicatorWeight);
     const val_min = parseFloat(newIndicatorMin);
     const val_max = parseFloat(newIndicatorMax);
     if (Number.isNaN(weight) || Number.isNaN(val_min) || Number.isNaN(val_max)) {
-      setError('Le poids et les valeurs mini/maxi doivent être des nombres.');
+      setError('Weight and min/max values must be numbers.');
       return;
     }
     setSubmitLoading(true);
@@ -185,12 +185,12 @@ export function OPageRiskManagement() {
         val_min,
         val_max,
       });
-      setSuccessMessage('Indicateur créé avec succès.');
+      setSuccessMessage('Indicator created successfully.');
       setShowCreateIndicator(false);
       setSelectedRiskForIndicator(null);
       fetchRisks();
     } catch (e: any) {
-      setError(e.message || 'Impossible de créer l\'indicateur.');
+      setError(e.message || 'Unable to create indicator.');
     } finally {
       setSubmitLoading(false);
     }
@@ -207,7 +207,7 @@ export function OPageRiskManagement() {
 
   const updateKeyPillar = async () => {
     if (!selectedPillarToEdit) {
-      setError('Aucun Key Pillar sélectionné pour la modification.');
+      setError('No Key Pillar selected for modification.');
       return;
     }
     if (!editPillarName.trim() || !editPillarType.trim()) {
@@ -223,14 +223,14 @@ export function OPageRiskManagement() {
         name: editPillarName.trim(),
         type: editPillarType.trim(),
       });
-      setSuccessMessage('Key Pillar mis à jour avec succès.');
+      setSuccessMessage('Key Pillar updated successfully.');
       setShowEditPillar(false);
       setSelectedPillarToEdit(null);
       setEditPillarName('');
       setEditPillarType('');
       fetchKeyPillars();
     } catch (e: any) {
-      setError(e.message || 'Impossible de mettre à jour le Key Pillar.');
+      setError(e.message || 'Unable to update Key Pillar.');
     } finally {
       setSubmitLoading(false);
     }
@@ -270,12 +270,12 @@ export function OPageRiskManagement() {
 
       await Promise.all(toRemove.map((mp) => pillarsApi.delete(mp.id)));
     } catch (e) {
-      console.warn('Impossible de supprimer les piliers M-PAGe liés:', e);
+      console.warn('Unable to delete linked M-PAGe pillars:', e);
     }
   };
 
   const deleteKeyPillar = async (pillar: OPageKeyPillar) => {
-    if (!window.confirm(`Supprimer définitivement le Key Pillar « ${pillar.name} » ?`)) {
+    if (!window.confirm(`Permanently delete Key Pillar « ${pillar.name} »?`)) {
       return;
     }
     setSubmitLoading(true);
@@ -285,12 +285,12 @@ export function OPageRiskManagement() {
     try {
       await opageApi.deleteKeyPillar(pillar.id);
       await deleteLinkedMpagePillars(pillar);
-      setSuccessMessage('Key Pillar supprimé avec succès.');
+      setSuccessMessage('Key Pillar deleted successfully.');
       window.dispatchEvent(new CustomEvent('opageKeyPillarUpdated', { detail: { id: pillar.id } }));
       fetchKeyPillars();
       fetchRisks();
     } catch (e: any) {
-      setError(e.message || 'Impossible de supprimer le Key Pillar.');
+      setError(e.message || 'Unable to delete the Key Pillar.');
     } finally {
       setSubmitLoading(false);
     }
@@ -305,9 +305,9 @@ export function OPageRiskManagement() {
     <div className="p-8">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-semibold text-gray-900">Gestion des risques O-PAGe</h1>
+          <h1 className="text-3xl font-semibold text-gray-900">O-PAGe Risk Management</h1>
           <p className="text-gray-600 mt-2">
-            Suivi des actions de mitigation et recommandations pour les risques identifiés par O-PAGe.
+            Tracking mitigation actions and recommendations for risks identified by O-PAGe.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -315,13 +315,13 @@ export function OPageRiskManagement() {
             onClick={() => setShowCreateRisk(true)}
             className="rounded-2xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
           >
-            + Nouveau risque
+            + New risk
           </button>
           <button
             onClick={() => setShowCreatePillar(true)}
             className="rounded-2xl bg-slate-800 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-900"
           >
-            + Nouveau Key Pillar
+            + New Key Pillar
           </button>
           <button
             onClick={fetchRisks}
@@ -329,7 +329,7 @@ export function OPageRiskManagement() {
             className="inline-flex items-center gap-2 rounded-2xl bg-blue-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            Actualiser
+            Refresh
           </button>
         </div>
       </div>
@@ -346,21 +346,21 @@ export function OPageRiskManagement() {
               <div>
                 <h2 className="text-2xl font-semibold text-gray-900">
                   {showCreateRisk
-                    ? 'Nouveau risque'
+                    ? 'New risk'
                     : showCreateIndicator
-                    ? 'Nouvel indicateur'
+                    ? 'New indicator'
                     : showEditPillar
-                    ? 'Modifier le Key Pillar'
-                    : 'Nouveau Key Pillar'}
+                    ? 'Edit Key Pillar'
+                    : 'New Key Pillar'}
                 </h2>
                 <p className="text-sm text-slate-500 mt-1">
                   {showCreateRisk
-                    ? 'Saisissez le nom et la description du risque O-PAGe.'
+                    ? 'Enter the O-PAGe risk name and description.'
                     : showCreateIndicator
-                    ? 'Ajoutez un indicateur au risque sélectionné avant de saisir ses valeurs.'
+                    ? 'Add an indicator to the selected risk before entering its values.'
                     : showEditPillar
-                    ? 'Modifiez le nom ou le type du Key Pillar.'
-                    : 'Saisissez le nom et le type du Key Pillar.'}
+                    ? 'Modify the Key Pillar name or type.'
+                    : 'Enter the Key Pillar name and type.'}
                 </p>
               </div>
               <button
@@ -381,12 +381,12 @@ export function OPageRiskManagement() {
               {showCreateRisk ? (
                 <>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">Nom du risque</label>
+                    <label className="block text-sm font-medium text-gray-700">Risk name</label>
                     <input
                       value={newRiskName}
                       onChange={(e) => setNewRiskName(e.target.value)}
                       className="mt-2 w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900"
-                      placeholder="Ex : Biais algorithmique"
+                      placeholder="e.g. Algorithmic bias"
                     />
                   </div>
                   <div>
@@ -395,14 +395,14 @@ export function OPageRiskManagement() {
                       value={newRiskDescription}
                       onChange={(e) => setNewRiskDescription(e.target.value)}
                       className="mt-2 h-28 w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900"
-                      placeholder="Description du risque..."
+                      placeholder="Risk description..."
                     />
                   </div>
                 </>
               ) : showCreateIndicator ? (
                 <>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">Risque associé</label>
+                    <label className="block text-sm font-medium text-gray-700">Associated Risk</label>
                     <input
                       value={selectedRiskForIndicator?.name || ''}
                       disabled
@@ -410,12 +410,12 @@ export function OPageRiskManagement() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">Libellé de l'indicateur</label>
+                    <label className="block text-sm font-medium text-gray-700">Indicator Label</label>
                     <input
                       value={newIndicatorLabel}
                       onChange={(e) => setNewIndicatorLabel(e.target.value)}
                       className="mt-2 w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900"
-                      placeholder="Ex : Taux de conformité"
+                      placeholder="Ex: Compliance Rate"
                     />
                   </div>
                   <div className="grid gap-4 md:grid-cols-2">
@@ -440,7 +440,7 @@ export function OPageRiskManagement() {
                         className="mt-2 w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900"
                       >
                         <option value="POSITIVE">POSITIF</option>
-                        <option value="NEGATIVE">NÉGATIF</option>
+                        <option value="NEGATIVE">NEGATIVE</option>
                       </select>
                     </div>
                   </div>
@@ -470,12 +470,12 @@ export function OPageRiskManagement() {
               ) : showEditPillar ? (
                 <>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">Nom du Key Pillar</label>
+                    <label className="block text-sm font-medium text-gray-700">Key Pillar name</label>
                     <input
                       value={editPillarName}
                       onChange={(e) => setEditPillarName(e.target.value)}
                       className="mt-2 w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900"
-                      placeholder="Ex : KP1"
+                      placeholder="e.g. KP1"
                     />
                   </div>
                   <div>
@@ -484,19 +484,19 @@ export function OPageRiskManagement() {
                       value={editPillarType}
                       onChange={(e) => setEditPillarType(e.target.value)}
                       className="mt-2 w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900"
-                      placeholder="Ex : Gouvernance"
+                      placeholder="e.g. Governance"
                     />
                   </div>
                 </>
               ) : (
                 <>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">Nom du Key Pillar</label>
+                    <label className="block text-sm font-medium text-gray-700">Key Pillar name</label>
                     <input
                       value={newPillarName}
                       onChange={(e) => setNewPillarName(e.target.value)}
                       className="mt-2 w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900"
-                      placeholder="Ex : KP1"
+                      placeholder="e.g. KP1"
                     />
                   </div>
                   <div>
@@ -505,7 +505,7 @@ export function OPageRiskManagement() {
                       value={newPillarType}
                       onChange={(e) => setNewPillarType(e.target.value)}
                       className="mt-2 w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900"
-                      placeholder="Ex : Gouvernance"
+                      placeholder="e.g. Governance"
                     />
                   </div>
                 </>
@@ -519,14 +519,14 @@ export function OPageRiskManagement() {
                 className="rounded-2xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
               >
                 {submitLoading
-                  ? 'Enregistrement...'
+                  ? 'Saving...'
                   : showCreateRisk
-                  ? 'Créer le risque'
+                  ? 'Create Risk'
                   : showCreateIndicator
-                  ? 'Créer l\'indicateur'
+                  ? 'Create Indicator'
                   : showEditPillar
-                  ? 'Mettre à jour le Key Pillar'
-                  : 'Créer le Key Pillar'}
+                  ? 'Update Key Pillar'
+                  : 'Create Key Pillar'}
               </button>
               <button
                 onClick={() => {
@@ -551,7 +551,7 @@ export function OPageRiskManagement() {
           <div className="flex items-start gap-3">
             <AlertTriangle className="mt-1 h-5 w-5 text-red-600" />
             <div>
-              <p className="font-semibold text-red-900">Erreur de connexion</p>
+              <p className="font-semibold text-red-900">Connection error</p>
               <p>{error}</p>
               <p className="mt-1 text-xs text-red-600">Assurez-vous que l’API O-PAGe est disponible depuis la plateforme.</p>
             </div>
@@ -562,34 +562,34 @@ export function OPageRiskManagement() {
       <div className="grid gap-6 md:grid-cols-3 mb-8">
         <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between gap-4">
-            <p className="text-sm font-semibold text-slate-500">Risques suivis</p>
+            <p className="text-sm font-semibold text-slate-500">Tracked risks</p>
             <Activity className="h-5 w-5 text-blue-600" />
           </div>
           <p className="mt-5 text-3xl font-semibold text-gray-900">{totalRisks}</p>
-          <p className="mt-2 text-sm text-slate-500">Risques récupérés depuis O-PAGe</p>
+          <p className="mt-2 text-sm text-slate-500">Risks retrieved from O-PAGe</p>
         </div>
         <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between gap-4">
-            <p className="text-sm font-semibold text-slate-500">Critiques</p>
+            <p className="text-sm font-semibold text-slate-500">Critical</p>
             <ShieldAlert className="h-5 w-5 text-red-600" />
           </div>
           <p className="mt-5 text-3xl font-semibold text-gray-900">{criticalCount}</p>
-          <p className="mt-2 text-sm text-slate-500">Risques critiques à prioriser</p>
+          <p className="mt-2 text-sm text-slate-500">Critical risks to prioritize</p>
         </div>
         <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between gap-4">
-            <p className="text-sm font-semibold text-slate-500">Élevés</p>
+            <p className="text-sm font-semibold text-slate-500">High</p>
             <AlertTriangle className="h-5 w-5 text-orange-600" />
           </div>
           <p className="mt-5 text-3xl font-semibold text-gray-900">{highCount}</p>
-          <p className="mt-2 text-sm text-slate-500">Risques nécessitant un plan d’action</p>
+          <p className="mt-2 text-sm text-slate-500">Risks requiring an action plan</p>
         </div>
       </div>
       <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm mb-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-lg font-semibold text-gray-900">Key Pillars créés</p>
-            <p className="mt-1 text-sm text-slate-500">Piliers ajoutés par le responsable des risques.</p>
+            <p className="text-lg font-semibold text-gray-900">Created Key Pillars</p>
+            <p className="mt-1 text-sm text-slate-500">Pillars added by the risk manager.</p>
           </div>
           <button
             onClick={() => {
@@ -598,12 +598,12 @@ export function OPageRiskManagement() {
             }}
             className="rounded-2xl bg-slate-800 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-900"
           >
-            + Nouveau Key Pillar
+            + New Key Pillar
           </button>
         </div>
         {keyPillars.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-500">
-            Aucun Key Pillar créé pour le moment.
+            No Key Pillars created yet.
           </div>
         ) : (
           <div className="space-y-4">
@@ -636,12 +636,12 @@ export function OPageRiskManagement() {
       {loading ? (
         <div className="rounded-3xl border border-slate-200 bg-white p-12 text-center text-slate-600 shadow-sm">
           <RefreshCw className="mx-auto h-10 w-10 animate-spin text-blue-600" />
-          <p className="mt-4">Chargement des données O-PAGe...</p>
+          <p className="mt-4">Loading O-PAGe data...</p>
         </div>
       ) : risks.length === 0 ? (
         <div className="rounded-3xl border border-gray-200 bg-white p-12 text-center text-slate-600 shadow-sm">
-          <p className="text-lg font-semibold text-gray-900">Aucun risque à gérer pour le moment</p>
-          <p className="mt-2 text-sm text-slate-500">Aucune donnée n’a été renvoyée par l’observatoire O-PAGe.</p>
+          <p className="text-lg font-semibold text-gray-900">No risks to manage for now</p>
+          <p className="mt-2 text-sm text-slate-500">No data returned by the O-PAGe observatory.</p>
         </div>
       ) : (
         <div className="space-y-6">
@@ -657,7 +657,7 @@ export function OPageRiskManagement() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${category.bg} ${category.text}`}>{category.label}</span>
-                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700">{risk.indicators?.length || 0} indicateurs</span>
+                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700">{risk.indicators?.length || 0} indicators</span>
                     <span className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700">{risk.rmms?.length || 0} RMM</span>
                   </div>
                 </div>
@@ -666,7 +666,7 @@ export function OPageRiskManagement() {
                     onClick={() => openCreateIndicator(risk)}
                     className="rounded-2xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
                   >
-                    + Ajouter indicateur
+                    + Add indicator
                   </button>
                 </div>
                 <div className="space-y-4 border-t border-slate-200 p-6">
@@ -683,14 +683,14 @@ export function OPageRiskManagement() {
                               <div className="mt-2 flex flex-wrap gap-2 text-xs text-gray-600">
                                 <span className="rounded-full bg-slate-100 px-2 py-1">W: {indicator.weight}</span>
                                 <span className={`rounded-full px-2 py-1 ${indicator.status === 'POSITIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>
-                                  {indicator.status === 'POSITIVE' ? 'POSITIF' : 'NÉGATIF'}
+                                  {indicator.status === 'POSITIVE' ? 'POSITIVE' : 'NEGATIVE'}
                                 </span>
                                 <span className="rounded-full bg-slate-100 px-2 py-1">{indicator.val_min} - {indicator.val_max}</span>
                               </div>
                             </div>
                             <div className="flex flex-wrap items-center gap-2 text-xs">
                               <span className="rounded-full bg-amber-100 px-2 py-1 font-semibold text-amber-800">
-                                {indicator.latest_value ? 'Valeur enregistrée' : 'En attente de valeur'}
+                                {indicator.latest_value ? 'Value recorded' : 'Awaiting value'}
                               </span>
                               {indicator.latest_value && (
                                 <span className="rounded-full bg-slate-100 px-2 py-1 text-slate-700">
@@ -704,22 +704,22 @@ export function OPageRiskManagement() {
                     </div>
                   ) : (
                     <div className="rounded-3xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-500">
-                      Aucun indicateur rattaché pour ce risque.
+                      No indicator attached for this risk.
                     </div>
                   )}
                 </div>
                 <div className="grid gap-6 p-6 lg:grid-cols-3">
                   <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5">
-                    <p className="text-sm uppercase tracking-wide text-slate-500">Action de gestion</p>
-                    <p className="mt-3 text-sm text-slate-700">Réviser les mécanismes associés et aligner les contrôles sur les facteurs clés.</p>
+                    <p className="text-sm uppercase tracking-wide text-slate-500">Management action</p>
+                    <p className="mt-3 text-sm text-slate-700">Review associated mechanisms and align controls with key factors.</p>
                   </div>
                   <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5">
-                    <p className="text-sm uppercase tracking-wide text-slate-500">Indicateurs</p>
-                    <p className="mt-3 text-sm text-slate-700">Vérifier les seuils de l’indicateur et calibrer les alertes opérationnelles.</p>
+                    <p className="text-sm uppercase tracking-wide text-slate-500">Indicators</p>
+                    <p className="mt-3 text-sm text-slate-700">Check indicator thresholds and calibrate operational alerts.</p>
                   </div>
                   <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5">
-                    <p className="text-sm uppercase tracking-wide text-slate-500">Recommandation</p>
-                    <p className="mt-3 text-sm text-slate-700">Mettre en place des plans de mitigation et suivre l’évolution des scores.</p>
+                    <p className="text-sm uppercase tracking-wide text-slate-500">Recommendation</p>
+                    <p className="mt-3 text-sm text-slate-700">Set up mitigation plans and track the evolution of scores.</p>
                   </div>
                 </div>
               </div>

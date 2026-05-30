@@ -49,17 +49,17 @@ export function ManageFramework() {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Gestion du référentiel
+            Framework management
           </h1>
           <p className="text-gray-600">
-            Configurez la structure complète : Piliers, Dimensions, Facteurs et Items/Questions
+            Configure the full structure: Pillars, Dimensions, Factors, and Items/Questions
           </p>
         </div>
 
         {/* Info */}
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
           <p className="text-sm text-blue-900">
-            <strong>Note :</strong> Les 6 Key Pillars sont fixes. Vous pouvez ajouter, modifier et supprimer les dimensions, facteurs et items.
+            <strong>Note:</strong> The 6 key pillars are fixed. You can add, edit, and delete dimensions, factors, and items.
           </p>
         </div>
 
@@ -114,7 +114,7 @@ export function ManageFramework() {
                               {dimension.name}
                             </span>
                             <span className="text-sm text-gray-500">
-                              {dimension.factors.length} facteur(s)
+                              {dimension.factors.length} factors
                             </span>
                             <div className="flex items-center gap-1">
                               <button className="p-1.5 hover:bg-gray-200 rounded transition-colors">
@@ -149,7 +149,7 @@ export function ManageFramework() {
                                     {factor.name}
                                   </span>
                                   <span className="text-sm text-gray-500">
-                                    {factor.items.length} item(s)
+                                    {factor.items.length} items
                                   </span>
                                   <div className="flex items-center gap-1">
                                     <button className="p-1.5 hover:bg-gray-200 rounded transition-colors">
@@ -187,7 +187,7 @@ export function ManageFramework() {
                                     ))}
                                     <button className="w-full px-6 py-3 flex items-center gap-2 text-purple-700 hover:bg-purple-50 transition-colors border-t border-gray-200">
                                       <Plus className="w-4 h-4" />
-                                      <span className="text-sm">Ajouter un item</span>
+                                      <span className="text-sm">Add item</span>
                                     </button>
                                   </div>
                                 )}
@@ -195,7 +195,7 @@ export function ManageFramework() {
                             ))}
                             <button className="w-full px-6 py-3 flex items-center gap-2 text-yellow-700 hover:bg-yellow-50 transition-colors border-t border-gray-200">
                               <Plus className="w-4 h-4" />
-                              <span className="text-sm">Ajouter un facteur</span>
+                              <span className="text-sm">Add factor</span>
                             </button>
                           </div>
                         )}
@@ -204,7 +204,7 @@ export function ManageFramework() {
                     <div className="ml-8 border-l-2 border-gray-200">
                       <button className="w-full px-6 py-3 flex items-center gap-2 text-green-700 hover:bg-green-50 transition-colors">
                         <Plus className="w-4 h-4" />
-                        <span className="text-sm">Ajouter une dimension</span>
+                        <span className="text-sm">Add dimension</span>
                       </button>
                     </div>
                   </div>

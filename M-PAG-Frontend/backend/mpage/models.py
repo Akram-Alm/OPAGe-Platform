@@ -220,3 +220,153 @@ class GPMResult(models.Model):
 
     def __str__(self):
         return f"GPM = {self.score:.3f}"
+
+
+# ──────────────────────────────────────────────────────────────
+# I-PAGe: Impact Simulation
+# ──────────────────────────────────────────────────────────────
+
+class IPageIndicator(models.Model):
+    """Impact indicators used in simulation (e.g. error rate, bias, transparency)"""
+    name  = models.CharField(max_length=255, unique=True)
+    code  = models.CharField(max_length=100, unique=True)
+    order = models.IntegerField(default=0)
+
+    class Meta:
+        db_table = 'ipage_indicator'
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return self.name
+
+
+class IPageScenario(models.Model):
+    """A mitigation scenario grouping multiple mechanisms"""
+    name        = models.CharField(max_length=255)
+    description = models.TextField(blank=True)
+    created_at  = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'ipage_scenario'
+        ordering = ['id']
+
+    def __str__(self):
+        return self.name
+
+
+class IPageMechanism(models.Model):
+    """A mitigation mechanism used in impact simulation"""
+    name             = models.CharField(max_length=255)
+    description      = models.TextField(blank=True)
+    default_active   = models.BooleanField(default=False)
+    default_level    = models.FloatField(default=0.5)
+
+    class Meta:
+        db_table = 'ipage_mechanism'
+        ordering = ['id']
+
+    def __str__(self):
+        return self.name
+
+
+class IPageMechanismEffect(models.Model):
+    """Impact coefficient of a mechanism on an indicator (value -1 to +1)"""
+    mechanism = models.ForeignKey(IPageMechanism, on_delete=models.CASCADE, related_name='effects')
+    indicator = models.ForeignKey(IPageIndicator, on_delete=models.CASCADE, related_name='mechanism_effects')
+    value     = models.FloatField(default=0.0, help_text="Impact coefficient from -1.0 to +1.0")
+
+    class Meta:
+        db_table = 'ipage_mechanism_effect'
+        unique_together = ('mechanism', 'indicator')
+
+    def __str__(self):
+        return f"{self.mechanism.name} → {self.indicator.name} = {self.value}"
+
+
+class IPageScenarioMechanism(models.Model):
+    """Link between a scenario and its mechanisms with configured state"""
+    scenario  = models.ForeignKey(IPageScenario, on_delete=models.CASCADE, related_name='scenario_mechanisms')
+    mechanism = models.ForeignKey(IPageMechanism, on_delete=models.CASCADE, related_name='scenario_uses')
+    active    = models.BooleanField(default=True)
+    level     = models.FloatField(default=0.5, help_text="Deployment level 0.0 to 1.0")
+
+    class Meta:
+        db_table = 'ipage_scenario_mechanism'
+        unique_together = ('scenario', 'mechanism')
+
+    def __str__(self):
+        return f"{self.scenario.name} × {self.mechanism.name} (level={self.level})"
+
+
+class IPageSimulation(models.Model):
+    """A saved simulation run"""
+    METHOD_CHOICES = [
+        ('linear', 'Linear Propagation'),
+        ('monte_carlo', 'Simplified Monte Carlo'),
+        ('diffusion', 'Diffusion Model'),
+    ]
+    CONFIDENCE_CHOICES = [
+        ('low', 'Low (25%)'),
+        ('medium', 'Medium (50%)'),
+        ('high', 'High (75%)'),
+    ]
+    HORIZON_CHOICES = [
+        ('6m', '6 mois'),
+        ('12m', '12 mois'),
+        ('18m', '18 mois'),
+        ('24m', '24 mois'),
+    ]
+
+    name           = models.CharField(max_length=255, blank=True)
+    organization   = models.CharField(max_length=255, blank=True)
+    department     = models.CharField(max_length=255, blank=True)
+    risk_id        = models.IntegerField(help_text="O-PAGe Risk ID")
+    risk_name      = models.CharField(max_length=255, blank=True)
+    risk_score     = models.FloatField(default=0.0, help_text="Initial risk score from O-PAGe")
+    scenario       = models.ForeignKey(IPageScenario, on_delete=models.SET_NULL, null=True, blank=True)
+    method         = models.CharField(max_length=20, choices=METHOD_CHOICES, default='linear')
+    confidence     = models.CharField(max_length=20, choices=CONFIDENCE_CHOICES, default='medium')
+    horizon        = models.CharField(max_length=10, choices=HORIZON_CHOICES, default='12m')
+    iterations     = models.IntegerField(default=1000)
+    created_by     = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    created_at     = models.DateTimeField(auto_now_add=True)
+
+    # ── Computed results (stored after run) ──
+    risk_score_after    = models.FloatField(default=0.0)
+    reduction_absolute  = models.FloatField(default=0.0)
+    reduction_relative  = models.FloatField(default=0.0)
+    confidence_score    = models.FloatField(default=0.0)
+    risk_level_before   = models.CharField(max_length=20, blank=True)
+    risk_level_after    = models.CharField(max_length=20, blank=True)
+    computed            = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = 'ipage_simulation'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Simulation: {self.name or f'Risk {self.risk_id}'} ({self.created_at})"
+
+
+class IPageSimulationMechanism(models.Model):
+    """Mechanism configuration snapshot for a specific simulation run"""
+    simulation = models.ForeignKey(IPageSimulation, on_delete=models.CASCADE, related_name='sim_mechanisms')
+    mechanism  = models.ForeignKey(IPageMechanism, on_delete=models.CASCADE)
+    active     = models.BooleanField(default=True)
+    level      = models.FloatField(default=0.5)
+
+    class Meta:
+        db_table = 'ipage_simulation_mechanism'
+        unique_together = ('simulation', 'mechanism')
+
+
+class IPageSimulationResult(models.Model):
+    """Per-indicator result of a simulation"""
+    simulation     = models.ForeignKey(IPageSimulation, on_delete=models.CASCADE, related_name='results')
+    indicator      = models.ForeignKey(IPageIndicator, on_delete=models.CASCADE)
+    impact_value   = models.FloatField(default=0.0, help_text="Averaged impact on this indicator")
+    reduction_pct  = models.FloatField(default=0.0, help_text="Percentage reduction")
+
+    class Meta:
+        db_table = 'ipage_simulation_result'
+        unique_together = ('simulation', 'indicator')

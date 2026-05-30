@@ -14,15 +14,15 @@ export function MitigationMechanisms() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-bold text-gray-900 mb-2">
-              Mécanismes de mitigation (RMM)
+              Mitigation mechanisms (RMM)
             </h1>
             <p className="text-gray-600">
-              Gérez les mécanismes de mitigation des risques et configurez leurs piliers
+              Manage risk mitigation mechanisms and configure their pillar weights
             </p>
           </div>
           <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
             <Plus className="w-5 h-5" />
-            Ajouter un mécanisme
+            Add mechanism
           </button>
         </div>
 
@@ -32,10 +32,10 @@ export function MitigationMechanisms() {
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
                 <th className="text-left px-6 py-3 text-sm font-semibold text-gray-900">
-                  Nom du mécanisme
+                  Mechanism name
                 </th>
                 <th className="text-left px-6 py-3 text-sm font-semibold text-gray-900">
-                  Risque associé
+                  Associated risk
                 </th>
                 <th className="text-center px-6 py-3 text-sm font-semibold text-gray-900">
                   RMMC
@@ -84,7 +84,7 @@ export function MitigationMechanisms() {
                         className="px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors flex items-center gap-2"
                       >
                         <Settings className="w-4 h-4" />
-                        Configurer
+                        Configure
                       </button>
                     </div>
                   </td>
@@ -97,7 +97,7 @@ export function MitigationMechanisms() {
         {/* Info Box */}
         <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
           <p className="text-sm text-blue-900">
-            <strong>Note :</strong> Cliquez sur "Configurer" pour définir les poids des 6 piliers pour chaque mécanisme de mitigation.
+            <strong>Note :</strong> Click "Configure" to set the 6 pillar weights for each mitigation mechanism.
           </p>
         </div>
       </div>

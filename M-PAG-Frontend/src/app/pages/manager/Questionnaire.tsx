@@ -17,8 +17,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-const getPillarIcon = (code?: string) => {
-  const key = code?.toLowerCase() || '';
+const getPillarIcon = (pillarCode?: string) => {
+  const key = pillarCode?.toLowerCase() || '';
   if (key.includes('legal')) return Scale;
   if (key.includes('tech')) return Cpu;
   if (key.includes('human')) return Users;
@@ -30,6 +30,7 @@ const getPillarIcon = (code?: string) => {
 interface OpPagePillarWithDimensions extends OPageKeyPillar {
   dimensions: Dimension[];
   mappedPillarId?: number;
+  code?: string;
 }
 
 export function Questionnaire() {
@@ -86,7 +87,7 @@ export function Questionnaire() {
           setActiveCampaign(active);
         }
       } catch (error) {
-        toast.error('Erreur lors du chargement du questionnaire');
+        toast.error('Error loading the questionnaire');
       } finally {
         setIsLoading(false);
       }
@@ -127,7 +128,7 @@ export function Questionnaire() {
 
   const handleSubmit = async () => {
     if (!activeCampaign) {
-      toast.error("Aucune campagne active trouvée. Veuillez créer une campagne d'abord.");
+      toast.error('No active campaign found. Please create a campaign first.');
       return;
     }
 
@@ -140,12 +141,12 @@ export function Questionnaire() {
     setIsSubmitting(true);
     try {
       await responsesApi.batchSubmit(activeCampaign.id, payload);
-      toast.success('Réponses soumises avec succès !');
+      toast.success('Responses submitted successfully!');
       if (answeredQuestions === totalQuestions) {
         navigate('/submission-confirmation');
       }
     } catch (error: any) {
-      toast.error(error.message || 'Erreur lors de la soumission');
+      toast.error(error.message || 'Error submitting the questionnaire');
     } finally {
       setIsSubmitting(false);
     }
@@ -164,15 +165,15 @@ export function Questionnaire() {
       <div className="flex items-center justify-center h-screen bg-gray-50">
         <div className="bg-white p-8 rounded-lg shadow max-w-md text-center">
           <AlertCircle className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-gray-900 mb-2">Aucune campagne active</h2>
+          <h2 className="text-xl font-bold text-gray-900 mb-2">No active campaign</h2>
           <p className="text-gray-600 mb-6">
-            Vous n'avez pas de campagne en cours. Veuillez aller dans la section Campagnes pour en créer une nouvelle avant de remplir le questionnaire.
+            You do not have a campaign in progress. Please go to the Campaigns section to create a new one before completing the questionnaire.
           </p>
           <button
             onClick={() => navigate('/campaigns')}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            Aller aux campagnes
+            Go to campaigns
           </button>
         </div>
       </div>
@@ -211,11 +212,11 @@ export function Questionnaire() {
       <aside className="w-80 bg-white border-r border-gray-200 flex flex-col">
         <div className="p-6 border-b border-gray-200">
           <h2 className="text-lg font-semibold text-gray-900 mb-2">
-            Questionnaire M-PAGe
+            M-PAGe Questionnaire
           </h2>
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-gray-600">Progression globale</span>
+              <span className="text-gray-600">Overall progress</span>
               <span className="font-medium text-gray-900">
                 {progress.toFixed(0)}%
               </span>
@@ -227,14 +228,14 @@ export function Questionnaire() {
               />
             </div>
             <p className="text-xs text-gray-500">
-              {answeredQuestions} / {totalQuestions} questions répondues
+              {answeredQuestions} / {totalQuestions} questions answered
             </p>
           </div>
         </div>
 
         <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
           {pillars.map((pillar) => {
-            const Icon = getPillarIcon(pillar.code);
+            const Icon = getPillarIcon(pillar.type);
             const isActive = selectedPillar === pillar.id;
             const progress = pillarProgress(pillar.id);
 
@@ -259,7 +260,7 @@ export function Questionnaire() {
                   />
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
-                  {progress.toFixed(0)}% complété
+                  {progress.toFixed(0)}% complete
                 </p>
               </button>
             );
@@ -325,13 +326,13 @@ export function Questionnaire() {
                               ))}
                             </div>
                             <div className="flex justify-between text-xs text-gray-500">
-                              <span>Très faible</span>
-                              <span>Très élevé</span>
+                              <span>Very Low</span>
+                              <span>Very High</span>
                             </div>
 
                             {/* Comment field */}
                             <textarea
-                              placeholder="Commentaire optionnel..."
+                              placeholder="Optional comment..."
                               value={comments[item.id] || ''}
                               onChange={(e) => handleComment(item.id, e.target.value)}
                               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
@@ -357,7 +358,7 @@ export function Questionnaire() {
               className="flex items-center gap-2 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
             >
               {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
-              Sauvegarder le brouillon
+              Save draft
             </button>
             <button
               onClick={handleSubmit}
@@ -369,7 +370,7 @@ export function Questionnaire() {
               } disabled:opacity-50`}
             >
               {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
-              Soumettre l'évaluation
+              Submit Assessment
             </button>
           </div>
         </div>

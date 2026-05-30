@@ -7,6 +7,6 @@ class MpageConfig(AppConfig):
     verbose_name = 'M-PAGe Module'
 
     def ready(self):
-        # Importer et connecter le signal d'initialisation des données legacy
+        # Import and connect the legacy data initialization signal
         from .signals import init_legacy_data_on_startup
         post_migrate.connect(init_legacy_data_on_startup, sender=self)

@@ -35,14 +35,14 @@ export function MechanismAnalysis() {
       });
   }, [id]);
 
-  const riskLabel = state?.riskLabel ?? mechanism?.associated_risk_name ?? id ?? 'risque';
+  const riskLabel = state?.riskLabel ?? mechanism?.associated_risk_name ?? id ?? 'risk';
   const isGenericRisk = !mechanism && !loading;
 
   if (loading) {
     return (
       <div className="p-8">
         <div className="rounded-3xl border border-gray-200 bg-white p-12 text-center text-gray-600 shadow-sm">
-          Chargement de l'analyse du mécanisme...
+          Loading mechanism analysis...
         </div>
       </div>
     );
@@ -57,29 +57,28 @@ export function MechanismAnalysis() {
             className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4"
           >
             <ArrowLeft className="w-4 h-4" />
-            Retour au tableau de bord
+            Back to dashboard
           </Link>
           <h1 className="text-3xl font-semibold text-gray-900">
-            Analyse détaillée du risque
+            Detailed risk analysis
           </h1>
           <p className="text-gray-600 mt-2">{riskLabel}</p>
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
           <p className="text-sm text-gray-600">
-            Aucune analyse de mécanisme disponible pour ce risque. Utilisez
-            cette page pour documenter vos observations sur le risque.
+            No mechanism analysis is available for this risk. Use this page to document your observations.
           </p>
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">
-            Analyse et recommandations
+            Analysis and recommendations
           </h3>
           <textarea
             value={analysis}
             onChange={(e) => setAnalysis(e.target.value)}
-            placeholder="Saisissez votre analyse ici..."
+            placeholder="Enter your analysis here..."
             className="w-full h-64 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
@@ -87,11 +86,11 @@ export function MechanismAnalysis() {
         <div className="flex gap-4">
           <button className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
             <Save className="w-5 h-5" />
-            Valider l'analyse
+            Submit analysis
           </button>
           <button className="flex items-center gap-2 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
             <Download className="w-5 h-5" />
-            Exporter en PDF
+            Export to PDF
           </button>
         </div>
       </div>
@@ -106,10 +105,10 @@ export function MechanismAnalysis() {
           className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
-          Retour au tableau de bord
+          Back to dashboard
         </Link>
         <h1 className="text-3xl font-semibold text-gray-900">
-          Analyse détaillée du mécanisme
+          Detailed mechanism analysis
         </h1>
       </div>
 
@@ -120,13 +119,13 @@ export function MechanismAnalysis() {
               {mechanism?.name}
             </h2>
             <p className="text-gray-600 mt-1">
-              Risque associé: {mechanism?.associated_risk_name}
+              Associated risk: {mechanism?.associated_risk_name}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-sm text-gray-600 mb-1">Poids configuré</p>
+            <p className="text-sm text-gray-600 mb-1">Configured weight</p>
             <p className="text-3xl font-semibold text-blue-600">
-              {mechanism?.kp_weights.length ? `${mechanism.kp_weights.length} piliers` : 'Aucun pilier'}
+              {mechanism?.kp_weights.length ? `${mechanism.kp_weights.length} pillars` : 'No pillar'}
             </p>
           </div>
         </div>
@@ -135,7 +134,7 @@ export function MechanismAnalysis() {
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden mb-6">
         <div className="p-6 border-b border-gray-200">
           <h3 className="text-lg font-semibold text-gray-900">
-            Poids par pilier
+            Weight by pillar
           </h3>
         </div>
         <div className="overflow-x-auto">
@@ -143,10 +142,10 @@ export function MechanismAnalysis() {
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
                 <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">
-                  Pilier
+                  Pillar
                 </th>
                 <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">
-                  Poids
+                  Weight
                 </th>
               </tr>
             </thead>
@@ -170,15 +169,15 @@ export function MechanismAnalysis() {
 
       <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">
-          Analyse et recommandations
+          Analysis and recommendations
         </h3>
         <p className="text-sm text-gray-600 mb-4">
-          Rédigez vos observations et recommandations pour ce mécanisme de mitigation.
+          Write your observations and recommendations for this mitigation mechanism.
         </p>
         <textarea
           value={analysis}
           onChange={(e) => setAnalysis(e.target.value)}
-          placeholder="Saisissez votre analyse ici..."
+          placeholder="Enter your analysis here..."
           className="w-full h-64 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
@@ -186,11 +185,11 @@ export function MechanismAnalysis() {
       <div className="flex gap-4">
         <button className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
           <Save className="w-5 h-5" />
-          Valider l'analyse
+          Submit analysis
         </button>
         <button className="flex items-center gap-2 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
           <Download className="w-5 h-5" />
-          Exporter en PDF
+          Export to PDF
         </button>
       </div>
     </div>

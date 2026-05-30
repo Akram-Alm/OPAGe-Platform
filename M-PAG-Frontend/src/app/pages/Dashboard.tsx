@@ -2,6 +2,7 @@ import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Navigate } from 'react-router';
 
+
 export function Dashboard() {
   const { user } = useAuth();
 
@@ -9,7 +10,11 @@ export function Dashboard() {
     return <Navigate to="/login" />;
   }
 
-  // Different dashboards based on new roles
+  // Different dashboards based on roles
+  if (user.role === 'system_admin') {
+    return <Navigate to="/admin/users" />;
+  }
+
   if (user.role === 'administrateur') {
     return <Navigate to="/admin-dashboard" />;
   }

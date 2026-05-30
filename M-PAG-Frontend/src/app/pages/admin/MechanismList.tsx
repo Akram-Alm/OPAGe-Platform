@@ -23,7 +23,7 @@ export function MechanismList() {
         setMechanisms(mechanismsData);
         setOpageRisks(risks);
       } catch (e: any) {
-        setError(e.message || 'Impossible de charger les mécanismes ou les risques O-PAGe.');
+        setError(e.message || 'Unable to load mechanisms or O-PAGe risks.');
       } finally {
         setLoading(false);
       }
@@ -33,7 +33,7 @@ export function MechanismList() {
   }, []);
 
   const handleDeleteMechanism = async (mechanismId: number) => {
-    if (!window.confirm('Êtes-vous sûr de vouloir supprimer ce mécanisme ?')) {
+    if (!window.confirm('Are you sure you want to delete this mechanism?')) {
       return;
     }
 
@@ -44,7 +44,7 @@ export function MechanismList() {
       await rmmsApi.delete(mechanismId);
       setMechanisms((prev) => prev.filter((mechanism) => mechanism.id !== mechanismId));
     } catch (e: any) {
-      setError(e.message || 'Impossible de supprimer le mécanisme.');
+      setError(e.message || 'Unable to delete the mechanism.');
     } finally {
       setDeletingId(null);
     }
@@ -55,10 +55,10 @@ export function MechanismList() {
       <div className="mb-8 flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-semibold text-gray-900">
-            Mécanismes de mitigation (RMM)
+            Mitigation mechanisms (RMM)
           </h1>
           <p className="text-gray-600 mt-2">
-            Gestion des mécanismes de mitigation des risques algorithmiques
+            Manage algorithmic risk mitigation mechanisms
           </p>
         </div>
         <Link
@@ -66,7 +66,7 @@ export function MechanismList() {
           className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
         >
           <Plus className="w-5 h-5" />
-          Ajouter un mécanisme
+          Add mechanism
         </Link>
       </div>
 
@@ -78,7 +78,7 @@ export function MechanismList() {
 
       {loading ? (
         <div className="rounded-3xl border border-slate-200 bg-white p-12 text-center text-slate-600 shadow-sm">
-          Chargement des mécanismes...
+          Loading mechanisms...
         </div>
       ) : (
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
@@ -86,10 +86,10 @@ export function MechanismList() {
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
                 <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">
-                  Mécanisme
+                  Mechanism
                 </th>
                 <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">
-                  Risque associé
+                  Associated risk
                 </th>
                 <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">
                   Score RMMC
@@ -123,10 +123,10 @@ export function MechanismList() {
                     </td>
                     <td className="px-6 py-4 text-gray-700">
                       <div className="flex flex-col gap-1">
-                        <span>{mechanism.associated_risk_name || 'Risque associé introuvable'}</span>
+                        <span>{mechanism.associated_risk_name || 'Associated risk not found'}</span>
                         {!riskExists && (
                           <span className="inline-flex items-center rounded-full bg-red-100 px-2 py-1 text-[11px] font-semibold text-red-700">
-                            Risque O-PAGe manquant
+                            O-PAGe risk missing
                           </span>
                         )}
                       </div>
@@ -151,7 +151,7 @@ export function MechanismList() {
                           className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-blue-700 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
                         >
                           <Settings className="w-4 h-4" />
-                          Configurer
+                          Configure
                         </Link>
                         <button
                           type="button"
@@ -159,7 +159,7 @@ export function MechanismList() {
                           onClick={() => handleDeleteMechanism(mechanism.id)}
                           className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-red-700 bg-red-50 rounded-lg hover:bg-red-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          Supprimer
+                          Delete
                         </button>
                       </div>
                     </td>

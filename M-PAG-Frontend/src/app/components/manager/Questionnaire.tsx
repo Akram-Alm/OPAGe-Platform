@@ -16,7 +16,7 @@ export function Questionnaire() {
   const [saved, setSaved] = useState(false);
 
   if (!campaign) {
-    return <div className="p-8">Campagne non trouvée</div>;
+    return <div className="p-8">Campaign not found</div>;
   }
 
   const toggleDimension = (dimensionId: string) => {
@@ -117,7 +117,7 @@ export function Questionnaire() {
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between mb-2">
             <h2 className="font-semibold text-gray-900">{campaign.name}</h2>
-            <span className="text-sm font-medium text-gray-900">{overallProgress.toFixed(0)}% complété</span>
+            <span className="text-sm font-medium text-gray-900">{overallProgress.toFixed(0)}% complete</span>
           </div>
           <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
             <div
@@ -179,7 +179,7 @@ export function Questionnaire() {
                 <div className="mb-6">
                   <h1 className="text-2xl font-bold text-gray-900 mb-2">{currentPillar.name}</h1>
                   <p className="text-gray-600">
-                    Répondez aux questions pour évaluer votre capacité dans ce pilier
+                    Answer the questions to assess your capacity within this pillar
                   </p>
                 </div>
 
@@ -237,15 +237,15 @@ export function Questionnaire() {
                                         ))}
                                       </div>
                                       <div className="flex justify-between text-xs text-gray-500 mb-3">
-                                        <span>Très faible</span>
-                                        <span>Très élevé</span>
+                                        <span>Very low</span>
+                                        <span>Very high</span>
                                       </div>
 
                                       {/* Optional Comment */}
                                       <textarea
                                         value={comments[item.id] || ''}
                                         onChange={(e) => handleCommentChange(item.id, e.target.value)}
-                                        placeholder="Commentaire optionnel..."
+                                        placeholder="Optional comment..."
                                         className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                                         rows={2}
                                       />
@@ -256,7 +256,7 @@ export function Questionnaire() {
                             ))}
 
                             <button className="w-full mt-4 px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors">
-                              Enregistrer et continuer
+                              Save and continue
                             </button>
                           </div>
                         )}
@@ -276,7 +276,7 @@ export function Questionnaire() {
           {saved && (
             <div className="flex items-center gap-2 text-green-700">
               <CheckCircle className="w-5 h-5" />
-              <span className="text-sm">Brouillon enregistré</span>
+              <span className="text-sm">Draft saved</span>
             </div>
           )}
           {!saved && <div></div>}
@@ -287,7 +287,7 @@ export function Questionnaire() {
               className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
             >
               <Save className="w-5 h-5" />
-              Sauvegarder le brouillon
+              Save draft
             </button>
             <button
               onClick={handleSubmit}
@@ -299,7 +299,7 @@ export function Questionnaire() {
               }`}
             >
               <Send className="w-5 h-5" />
-              Soumettre l'évaluation
+              Submit assessment
             </button>
           </div>
         </div>

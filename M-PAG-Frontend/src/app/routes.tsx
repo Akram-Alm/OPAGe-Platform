@@ -8,6 +8,7 @@ import { CreateMechanism } from './pages/admin/CreateMechanism';
 import { EditMechanism } from './pages/admin/EditMechanism';
 import { ReferenceManagement } from './pages/admin/ReferenceManagement';
 import { AdminDashboard } from './pages/admin/Dashboard';
+import { UserManagement } from './pages/UserManagement';
 import { OPageRisks } from './pages/risk_manager/OPageRisks';
 import { OPageRiskManagement } from './pages/risk_manager/OPageRiskManagement';
 import { ImpactSimulation } from './pages/ImpactSimulation';
@@ -48,6 +49,7 @@ export const router = createBrowserRouter([
       { path: 'mechanisms/:id/edit', Component: EditMechanism },
       { path: 'reference', Component: ReferenceManagement },
       { path: 'admin-dashboard', Component: AdminDashboard },
+      { path: 'admin/users', Component: UserManagement },
       
       // Manager routes
       { path: 'campaigns', Component: CampaignList },

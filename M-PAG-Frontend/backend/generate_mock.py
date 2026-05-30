@@ -13,7 +13,7 @@ def generate_mock_excel():
     items = Item.objects.all()
     
     if not items.exists():
-        print("Erreur: Aucune question trouvée dans la base de données.")
+        print("Error: No questions found in the database.")
         return
 
     data = []
@@ -33,7 +33,7 @@ def generate_mock_excel():
     df = pd.DataFrame(data)
     output_file = 'test_reponses_remplies.xlsx'
     df.to_excel(output_file, index=False, engine='openpyxl')
-    print(f"Succès ! Le fichier '{output_file}' a été généré avec {len(data)} réponses.")
+    print(f"Success! File '{output_file}' generated with {len(data)} responses.")
 
 if __name__ == '__main__':
     generate_mock_excel()

@@ -39,6 +39,9 @@ export default defineConfig({
       '/api': {
         target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:8001',
         changeOrigin: true,
+        // Rewrite cookie domain so backend Set-Cookie works when proxied by Vite
+        // (ensures sessionid/csrftoken are set for the dev origin)
+        cookieDomainRewrite: '',
       },
     },
   },

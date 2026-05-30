@@ -28,7 +28,7 @@ export function AuditorDashboard() {
 
       setResults(hasResults ? resultsData : null);
     } catch (e: any) {
-      setError(e.message || 'Impossible de charger les résultats de la campagne sélectionnée.');
+      setError(e.message || 'Unable to load selected campaign results.');
       setResults(null);
     }
   };
@@ -65,7 +65,7 @@ export function AuditorDashboard() {
         setResults(null);
       }
     } catch (e: any) {
-      setError(e.message || 'Impossible de charger les résultats M-PAGe.');
+      setError(e.message || 'Unable to load M-PAGe results.');
       setResults(null);
     } finally {
       setLoading(false);
@@ -144,16 +144,16 @@ export function AuditorDashboard() {
     <div className="p-8">
       <div className="mb-8">
         <h1 className="text-3xl font-semibold text-gray-900">
-          Résultats d'Évaluation
+          Evaluation results
         </h1>
         <p className="text-gray-600 mt-2">
-          Vue d'ensemble des résultats M-PAGe pour les campagnes évaluées
+          Overview of M-PAGe results for evaluated campaigns
         </p>
       </div>
 
       <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <p className="text-sm text-gray-500">Campagne sélectionnée</p>
+          <p className="text-sm text-gray-500">Selected campaign</p>
           <select
             value={selectedCampaignId ?? ''}
             onChange={(event) => {
@@ -170,13 +170,13 @@ export function AuditorDashboard() {
                 </option>
               ))
             ) : (
-              <option value="">Aucune campagne complétée</option>
+              <option value="">No completed campaigns</option>
             )}
           </select>
         </div>
 
         <div className="rounded-3xl border border-gray-200 bg-white p-4 shadow-sm">
-          <p className="text-sm text-gray-500">Campagnes analysées</p>
+          <p className="text-sm text-gray-500">Campaigns analyzed</p>
           <p className="mt-2 text-3xl font-semibold text-gray-900">{campaigns.filter((campaign) => campaign.status === 'completed').length}</p>
         </div>
       </div>
@@ -186,7 +186,7 @@ export function AuditorDashboard() {
           <div className="flex items-start gap-3">
             <AlertTriangle className="mt-1 h-5 w-5 text-red-600" />
             <div>
-              <p className="font-semibold text-red-900">Erreur de chargement</p>
+              <p className="font-semibold text-red-900">Load error</p>
               <p>{error}</p>
             </div>
           </div>
@@ -203,25 +203,25 @@ export function AuditorDashboard() {
             {(gpmGlobal * 100).toFixed(0)}%
           </p>
           <p className="text-xs text-gray-500 mt-2">
-            Gouvernance et mitigation des risques
+            Governance and risk mitigation
           </p>
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-gray-600">RMM évalués</p>
+            <p className="text-sm font-medium text-gray-600">RMM assessed</p>
             <Shield className="w-5 h-5 text-green-600" />
           </div>
           <p className="text-3xl font-semibold text-gray-900">
             {results?.rmmc?.length ?? 0}
           </p>
-          <p className="text-xs text-gray-500 mt-2">Mécanismes de mitigation</p>
+          <p className="text-xs text-gray-500 mt-2">Mitigation mechanisms</p>
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-3">
             <p className="text-sm font-medium text-gray-600">
-              Piliers critiques
+              Critical pillars
             </p>
             <AlertTriangle className="w-5 h-5 text-red-600" />
           </div>
@@ -234,32 +234,32 @@ export function AuditorDashboard() {
         <div className="bg-white rounded-lg border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-3">
             <p className="text-sm font-medium text-gray-600">
-              Campagnes analysées
+              Campaigns analyzed
             </p>
             <FileText className="w-5 h-5 text-purple-600" />
           </div>
           <p className="text-3xl font-semibold text-gray-900">
             {campaignsAnalyzed}
           </p>
-          <p className="text-xs text-gray-500 mt-2">Évaluations complètes</p>
+          <p className="text-xs text-gray-500 mt-2">Complete evaluations</p>
         </div>
       </div>
 
       {loading ? (
         <div className="rounded-3xl border border-slate-200 bg-white p-12 text-center text-slate-600 shadow-sm">
-          <p>Chargement des résultats M-PAGe...</p>
+          <p>Loading M-PAGe results...</p>
         </div>
       ) : !results ? (
         <div className="rounded-3xl border border-gray-200 bg-white p-12 text-center text-slate-600 shadow-sm">
-          <p className="text-lg font-semibold text-gray-900">Aucun résultat M-PAGe disponible pour le moment</p>
-          <p className="mt-2 text-sm text-gray-500">Vérifiez qu'une campagne est configurée et que les résultats M-PAGe ont été calculés.</p>
+          <p className="text-lg font-semibold text-gray-900">No M-PAGe results are available at the moment</p>
+          <p className="mt-2 text-sm text-gray-500">Ensure a campaign is configured and M-PAGe results have been calculated.</p>
         </div>
       ) : (
         <>
           <div className="bg-white rounded-lg border border-gray-200 overflow-hidden mb-8">
             <div className="p-6 border-b border-gray-200">
               <h2 className="text-lg font-semibold text-gray-900">
-                Capacité de mitigation par risque (RMC)
+                Mitigation capacity by risk (RMC)
               </h2>
             </div>
             <div className="overflow-x-auto">
@@ -267,7 +267,7 @@ export function AuditorDashboard() {
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
                     <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">
-                      Risque
+                      Risk
                     </th>
                     <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">
                       Score RMC
@@ -302,7 +302,7 @@ export function AuditorDashboard() {
                           state={{ riskLabel: risk.label }}
                           className="text-blue-600 hover:text-blue-800 font-medium"
                         >
-                          Analyser →
+                          Analyze →
                         </Link>
                       </td>
                     </tr>
@@ -314,11 +314,11 @@ export function AuditorDashboard() {
 
           <div className="bg-white rounded-lg border border-gray-200 p-6 mb-8">
             <h2 className="text-lg font-semibold text-gray-900 mb-6">
-              Niveau de préparation par pilier (RL)
+              Readiness level by pillar (RL)
             </h2>
             {opagePillars.length === 0 ? (
               <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-6 text-center text-sm text-gray-600">
-                Aucun pilier O-PAGe disponible.
+                No O-PAGe pillars available.
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -343,7 +343,7 @@ export function AuditorDashboard() {
                       </div>
                       <div className="flex justify-between items-center text-[10px] text-gray-500 uppercase tracking-wider font-semibold">
                         <span>Fragile</span>
-                        <span>Résilient</span>
+                        <span>Resilient</span>
                       </div>
                       <p className="text-xs text-gray-600 mt-2">Type: {pillar.type}</p>
                     </div>

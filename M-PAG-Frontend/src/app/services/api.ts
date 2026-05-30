@@ -1,8 +1,3 @@
-/**
- * M-PAGe API Service
- * Communicates with the Django backend at /api/
- */
-
 const API_BASE = '/api';
 
 // ── Helper ──────────────────────────────────────────────────
@@ -67,7 +62,7 @@ function del<T>(path: string): Promise<T> {
 
 // ── Types ───────────────────────────────────────────────────
 
-export type UserRole = 'administrateur' | 'responsable_risques' | 'responsable_org' | 'auditeur' | 'decideur' | 'observateur';
+export type UserRole = 'system_admin' | 'administrateur' | 'responsable_risques' | 'responsable_org' | 'auditeur' | 'decideur' | 'observateur';
 
 export interface User {
   id: number;
@@ -275,6 +270,17 @@ export const authApi = {
 };
 
 
+// ── Users API ──────────────────────────────────────────────
+export const usersApi = {
+  list: () => get<User[]>('/users/'),
+  create: (data: { username: string; email?: string; first_name?: string; last_name?: string; password: string; role: UserRole }) =>
+    post<User>('/users/', data),
+  update: (id: number, data: Partial<{ username: string; email: string; first_name: string; last_name: string; password?: string; role?: UserRole }>) =>
+    patch<User>(`/users/${id}/`, data),
+  delete: (id: number) => del(`/users/${id}/`),
+};
+
+
 // ── Pillars API ─────────────────────────────────────────────
 
 export const pillarsApi = {
@@ -383,8 +389,8 @@ export const campaignsApi = {
     }).then(async res => {
       if (!res.ok) {
         const text = await res.text();
-        console.error("Erreur backend detail:", text);
-        throw new Error(`Erreur ${res.status}: ${text}`);
+        console.error("Backend error detail:", text);
+        throw new Error(`Error ${res.status}: ${text}`);
       }
       return res.json();
     });
@@ -437,3 +443,158 @@ export const opageApi = {
   }) => post<OPageIndicator>('/opage/indicators/', payload),
   createIndicatorValue: (payload: { indicator: number; raw_value: number }) =>
     post<OPageIndicatorValue>('/opage/indicator-values/', payload),};
+
+
+// ── I-PAGe Types ────────────────────────────────────────────
+
+export interface IPageIndicator {
+  id: number;
+  name: string;
+  code: string;
+  order: number;
+}
+
+export interface IPageMechanismEffect {
+  id: number;
+  mechanism: number;
+  indicator: number;
+  indicator_name: string;
+  indicator_code: string;
+  value: number;
+}
+
+export interface IPageMechanism {
+  id: number;
+  name: string;
+  description: string;
+  default_active: boolean;
+  default_level: number;
+  effects: IPageMechanismEffect[];
+}
+
+export interface IPageScenarioMechanism {
+  id: number;
+  scenario: number;
+  mechanism: number;
+  mechanism_name: string;
+  active: boolean;
+  level: number;
+}
+
+export interface IPageScenario {
+  id: number;
+  name: string;
+  description: string;
+  created_at: string;
+  scenario_mechanisms?: IPageScenarioMechanism[];
+}
+
+export interface IPageSimulationMechanism {
+  id: number;
+  simulation: number;
+  mechanism: number;
+  mechanism_name: string;
+  active: boolean;
+  level: number;
+}
+
+export interface IPageSimulationResult {
+  id: number;
+  simulation: number;
+  indicator: number;
+  indicator_name: string;
+  indicator_code: string;
+  impact_value: number;
+  reduction_pct: number;
+}
+
+export interface IPageSimulation {
+  id: number;
+  name: string;
+  organization: string;
+  department: string;
+  risk_id: number;
+  risk_name: string;
+  risk_score: number;
+  scenario: number | null;
+  scenario_name: string;
+  method: string;
+  confidence: string;
+  horizon: string;
+  iterations: number;
+  created_by: number | null;
+  created_at: string;
+  risk_score_after: number;
+  reduction_absolute: number;
+  reduction_relative: number;
+  confidence_score: number;
+  risk_level_before: string;
+  risk_level_after: string;
+  computed: boolean;
+  sim_mechanisms: IPageSimulationMechanism[];
+  results: IPageSimulationResult[];
+}
+
+export interface IPageSimulationRunResponse {
+  simulation: IPageSimulation;
+  before_trend: { label: string; value: number }[];
+  after_trend: { label: string; value: number }[];
+  scenario_comparison: {
+    name: string;
+    initial: number;
+    after: number;
+    reduction: number;
+    level: string;
+    best: boolean;
+    confidence: number;
+  }[];
+  indicator_results: {
+    indicator: string;
+    impact_value: number;
+    reduction_pct: number;
+  }[];
+}
+
+
+// ── I-PAGe API ──────────────────────────────────────────────
+
+export const ipageApi = {
+  // Indicators
+  indicators: () => get<IPageIndicator[]>('/ipage/indicators/'),
+
+  // Mechanisms (with nested effects)
+  mechanisms: () => get<IPageMechanism[]>('/ipage/mechanisms/'),
+
+  // Scenarios
+  scenarios: () => get<IPageScenario[]>('/ipage/scenarios/'),
+  scenario: (id: number) => get<IPageScenario>(`/ipage/scenarios/${id}/`),
+  createScenario: (payload: { name: string; description?: string }) =>
+    post<IPageScenario>('/ipage/scenarios/', payload),
+
+  // Simulations
+  simulations: () => get<IPageSimulation[]>('/ipage/simulations/'),
+  simulation: (id: number) => get<IPageSimulation>(`/ipage/simulations/${id}/`),
+  createSimulation: (payload: {
+    name?: string;
+    organization?: string;
+    department?: string;
+    risk_id: number;
+    risk_name?: string;
+    risk_score: number;
+    scenario?: number | null;
+    method?: string;
+    confidence?: string;
+    horizon?: string;
+    iterations?: number;
+    mechanisms?: { mechanism_id: number; active: boolean; level: number }[];
+  }) => post<IPageSimulation>('/ipage/simulations/', payload),
+  deleteSimulation: (id: number) => del(`/ipage/simulations/${id}/`),
+
+  // Run simulation engine
+  runSimulation: (id: number) =>
+    post<IPageSimulationRunResponse>(`/ipage/simulations/${id}/run/`, {}),
+
+  // Bootstrap seed data
+  bootstrap: () => post<{ status: string }>('/ipage/bootstrap/', {}),
+};
+

@@ -19,7 +19,7 @@ export function CampaignResults() {
       const data = await campaignsApi.results(campaignId);
       setResults(data);
     } catch (error) {
-      console.error("Erreur chargement resultats", error);
+      console.error("Error loading results", error);
     } finally {
       setLoading(false);
     }
@@ -39,24 +39,24 @@ export function CampaignResults() {
 
   const readinessLevels = results?.readiness_levels || [];
 
-  if (loading) return <div className="p-8 text-center">Chargement des résultats...</div>;
-  if (!results) return <div className="p-8 text-center">Erreur: Résultats introuvables.</div>;
+  if (loading) return <div className="p-8 text-center">Loading results...</div>;
+  if (!results) return <div className="p-8 text-center">Error: Results not found.</div>;
 
   const hasResponses = results.campaign.answered_items > 0 || results.campaign.progress > 0;
   if (!hasResponses) {
     return (
       <div className="p-8">
         <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-10 text-center">
-          <h2 className="text-xl font-semibold text-gray-900 mb-3">Aucune réponse disponible</h2>
+          <h2 className="text-xl font-semibold text-gray-900 mb-3">No responses available</h2>
           <p className="text-sm text-gray-600">
-            Cette campagne n’a pas encore de réponses enregistrées. Importez des réponses ou exécutez le calcul pour afficher les scores.
+            This campaign has no recorded responses yet. Import responses or run calculations to display scores.
           </p>
           <div className="mt-6">
             <Link
               to="/campaigns"
               className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
             >
-              Retour aux campagnes
+              Back to Campaigns
             </Link>
           </div>
         </div>
@@ -71,13 +71,13 @@ export function CampaignResults() {
       <div className="mb-8 flex items-center justify-between">
         <div>
           <Link to="/campaigns" className="text-blue-600 hover:text-blue-800 flex items-center gap-1 mb-2 text-sm">
-            <ArrowLeft className="w-4 h-4" /> Retour aux campagnes
+            <ArrowLeft className="w-4 h-4" /> Back to Campaigns
           </Link>
           <h1 className="text-3xl font-semibold text-gray-900">
-            Résultats : {results.campaign.name}
+            Results: {results.campaign.name}
           </h1>
           <p className="text-gray-600 mt-2">
-            Analyse institutionnelle de la capacité de mitigation
+            Institutional analysis of mitigation capability
           </p>
         </div>
       </div>
@@ -92,7 +92,7 @@ export function CampaignResults() {
           <p className="text-3xl font-semibold text-gray-900">
             {(gpm * 100).toFixed(1)}%
           </p>
-          <p className="text-xs text-gray-500 mt-2">Maturité PAGe globale</p>
+          <p className="text-xs text-gray-500 mt-2">Overall PAGe Maturity</p>
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
@@ -103,29 +103,29 @@ export function CampaignResults() {
           <p className="text-3xl font-semibold text-gray-900">
             {(results.rmc.reduce((acc, r) => acc + r.score, 0) / (results.rmc.length || 1) * 100).toFixed(1)}%
           </p>
-          <p className="text-xs text-gray-500 mt-2">Capacité de mitigation</p>
+          <p className="text-xs text-gray-500 mt-2">Mitigation Capability</p>
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
           <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-gray-600">Piliers Critiques</p>
+            <p className="text-sm font-medium text-gray-600">Critical Pillars</p>
             <AlertTriangle className="w-5 h-5 text-red-600" />
           </div>
           <p className="text-3xl font-semibold text-gray-900">
             {readinessLevels.filter(rl => rl.score < 0.25).length}
           </p>
-          <p className="text-xs text-gray-500 mt-2">Score de préparation {'<'} 25%</p>
+          <p className="text-xs text-gray-500 mt-2">Readiness Score {'<'} 25%</p>
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
           <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-gray-600">Réponses</p>
+            <p className="text-sm font-medium text-gray-600">Responses</p>
             <FileText className="w-5 h-5 text-purple-600" />
           </div>
           <p className="text-3xl font-semibold text-gray-900">
             {results.campaign.progress}%
           </p>
-          <p className="text-xs text-gray-500 mt-2">Taux de complétion</p>
+          <p className="text-xs text-gray-500 mt-2">Completion Rate</p>
         </div>
       </div>
 
@@ -133,16 +133,16 @@ export function CampaignResults() {
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden mb-8 shadow-sm">
         <div className="p-6 border-b border-gray-200 bg-gray-50">
           <h2 className="text-lg font-semibold text-gray-900">
-            Capacité de mitigation par risque (RMC)
+            Mitigation Capability by Risk (RMC)
           </h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">Risque</th>
+                <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">Risk</th>
                 <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">Score RMC</th>
-                <th className="px-6 py-4 text-right text-sm font-medium text-gray-700">Catégorie</th>
+                <th className="px-6 py-4 text-right text-sm font-medium text-gray-700">Category</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
@@ -167,7 +167,7 @@ export function CampaignResults() {
                       risk.score >= 0.7 ? 'bg-green-100 text-green-700' : 
                       risk.score >= 0.5 ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'
                     }`}>
-                      {risk.score >= 0.7 ? 'Optimisé' : risk.score >= 0.5 ? 'Modéré' : 'Critique'}
+                      {risk.score >= 0.7 ? 'Optimized' : risk.score >= 0.5 ? 'Moderate' : 'Critical'}
                     </span>
                   </td>
                 </tr>
@@ -180,11 +180,11 @@ export function CampaignResults() {
       {/* Pillars Overview (RL) */}
       <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-gray-900 mb-6 border-b pb-4">
-          Niveau de préparation par pilier (RL)
+          Readiness Level by Pillar (RL)
         </h2>
         {readinessLevels.length === 0 ? (
           <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-6 text-center text-sm text-gray-600">
-            Aucun pilier de préparation disponible. Vérifiez que la campagne a été calculée pour les piliers O-PAGe.
+            No readiness pillar available. Verify that the campaign has been calculated for O-PAGe pillars.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -204,7 +204,7 @@ export function CampaignResults() {
                 </div>
                 <div className="flex justify-between items-center text-[10px] text-gray-500 uppercase tracking-wider font-semibold">
                   <span>Fragile</span>
-                  <span>Résilient</span>
+                  <span>Resilient</span>
                 </div>
               </div>
             ))}

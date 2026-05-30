@@ -19,7 +19,7 @@ export function AdminDashboard() {
         setPillars(pillarData);
         setMechanisms(mechanismData);
       } catch (error) {
-        console.error('Erreur chargement admin dashboard', error);
+        console.error('Error loading admin dashboard', error);
       } finally {
         setIsLoading(false);
       }
@@ -68,10 +68,10 @@ export function AdminDashboard() {
     <div className="p-8">
       <div className="mb-8">
         <h1 className="text-3xl font-semibold text-gray-900">
-          Tableau de bord - Admin
+          Admin dashboard
         </h1>
         <p className="text-gray-600 mt-2">
-          Vue d'ensemble de la configuration du système M-PAGe
+          Overview of the M-PAGe system configuration
         </p>
       </div>
 
@@ -80,7 +80,7 @@ export function AdminDashboard() {
         <div className="bg-white rounded-lg border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-3">
             <p className="text-sm font-medium text-gray-600">
-              Mécanismes RMM
+              RMM mechanisms
             </p>
             <Shield className="w-5 h-5 text-blue-600" />
           </div>
@@ -91,7 +91,7 @@ export function AdminDashboard() {
             to="/mechanisms"
             className="text-sm text-blue-600 hover:text-blue-800 mt-2 inline-block"
           >
-            Gérer →
+            Manage →
           </Link>
         </div>
 
@@ -107,7 +107,7 @@ export function AdminDashboard() {
             to="/reference"
             className="text-sm text-green-600 hover:text-green-800 mt-2 inline-block"
           >
-            Référentiel →
+            Reference →
           </Link>
         </div>
 
@@ -126,14 +126,14 @@ export function AdminDashboard() {
 
         <div className="bg-white rounded-lg border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-gray-600">RMM configurés</p>
+            <p className="text-sm font-medium text-gray-600">RMMs Configured</p>
             <TrendingUp className="w-5 h-5 text-orange-600" />
           </div>
           <p className="text-3xl font-semibold text-gray-900">
             {configuredRate.toFixed(0)}%
           </p>
           <p className="text-xs text-gray-500 mt-2">
-            Mécanismes avec des poids de piliers définis
+            Mechanisms with configured pillar weights
           </p>
         </div>
       </div>
@@ -141,7 +141,7 @@ export function AdminDashboard() {
       {/* Quick Actions */}
       <div className="bg-white rounded-lg border border-gray-200 p-6 mb-8">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">
-          Actions rapides
+          Quick actions
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Link
@@ -150,7 +150,7 @@ export function AdminDashboard() {
           >
             <Shield className="w-8 h-8 text-gray-400 mx-auto mb-2" />
             <p className="font-medium text-gray-700">
-              Créer un nouveau mécanisme
+              Create a new mechanism
             </p>
           </Link>
           <Link
@@ -159,7 +159,7 @@ export function AdminDashboard() {
           >
             <Database className="w-8 h-8 text-gray-400 mx-auto mb-2" />
             <p className="font-medium text-gray-700">
-              Gérer le référentiel
+              Manage the reference data
             </p>
           </Link>
           <Link
@@ -167,7 +167,7 @@ export function AdminDashboard() {
             className="p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-colors text-center"
           >
             <Settings className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-            <p className="font-medium text-gray-700">Exporter les données</p>
+            <p className="font-medium text-gray-700">Export data</p>
           </Link>
         </div>
       </div>
@@ -175,7 +175,7 @@ export function AdminDashboard() {
       {/* Recent Mechanisms */}
       <div className="bg-white rounded-lg border border-gray-200 p-6">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">
-          Mécanismes récents
+          Recent mechanisms
         </h2>
         <div className="space-y-3">
           {mechanisms.slice(0, 3).map((mechanism) => (
@@ -191,9 +191,9 @@ export function AdminDashboard() {
               </div>
               <div className="flex items-center gap-4">
                 <div className="text-right">
-                  <p className="text-sm text-gray-600">Poids</p>
+                  <p className="text-sm text-gray-600">Weight</p>
                   <p className="font-semibold text-blue-600">
-                    {mechanism.kp_weights.length} piliers
+                    {mechanism.kp_weights.length} pillars
                   </p>
                 </div>
                 <Link
@@ -212,10 +212,9 @@ export function AdminDashboard() {
       <div className="mt-6 bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-start gap-3">
         <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
         <div>
-          <p className="font-medium text-yellow-900">Attention</p>
+          <p className="font-medium text-yellow-900">Warning</p>
           <p className="text-sm text-yellow-800 mt-1">
-            Assurez-vous que tous les mécanismes ont des poids de piliers
-            configurés avant utilisation.
+            Make sure all mechanisms have pillar weights configured before use.
           </p>
         </div>
       </div>

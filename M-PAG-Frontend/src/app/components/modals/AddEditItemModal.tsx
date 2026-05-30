@@ -41,15 +41,15 @@ export function AddEditItemModal({
     try {
       if (item) {
         await itemsApi.update(item.id, { label, code });
-        toast.success('Question modifiée avec succès');
+        toast.success('Question updated successfully');
       } else {
         await itemsApi.create({ factor: factorId!, label, code });
-        toast.success('Question ajoutée avec succès');
+        toast.success('Question added successfully');
       }
       onSuccess();
       onClose();
     } catch (error: any) {
-      toast.error(error.message || 'Erreur lors de la sauvegarde de la question');
+      toast.error(error.message || 'Error saving question');
     } finally {
       setIsSubmitting(false);
     }
@@ -60,7 +60,7 @@ export function AddEditItemModal({
       <div className="bg-white rounded-lg shadow-xl max-w-md w-full m-4">
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
           <h2 className="text-xl font-semibold text-gray-900">
-            {item ? 'Modifier' : 'Ajouter'} une question
+            {item ? 'Edit' : 'Add'} question
           </h2>
           <button
             onClick={onClose}
@@ -114,12 +114,12 @@ export function AddEditItemModal({
               required
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              placeholder="Ex: Existence d'un comité dédié à l'IA"
+              placeholder="e.g. Existence of a dedicated AI oversight committee"
               rows={3}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
             <p className="text-xs text-gray-500 mt-2">
-              Cette question sera évaluée sur une échelle de 1 à 5
+              This question will be rated on a scale from 1 to 5
             </p>
           </div>
 
@@ -130,7 +130,7 @@ export function AddEditItemModal({
               disabled={isSubmitting}
               className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
             >
-              Annuler
+              Cancel
             </button>
             <button
               type="submit"
@@ -138,7 +138,7 @@ export function AddEditItemModal({
               className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
             >
               {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-              {isSubmitting ? 'Enregistrement...' : 'Enregistrer'}
+              {isSubmitting ? 'Saving...' : 'Save'}
             </button>
           </div>
         </form>

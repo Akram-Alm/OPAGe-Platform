@@ -1,6 +1,8 @@
 ﻿import React, { useMemo, useState } from 'react';
-import { Outlet, Link, NavLink, useNavigate, useLocation } from 'react-router';
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router';
 import { useAuth } from '../context/AuthContext';
+import type { LucideIcon } from 'lucide-react';
+import type { UserRole } from '../services/api';
 import {
   LayoutDashboard,
   FileText,
@@ -10,7 +12,6 @@ import {
   ClipboardList,
   Download,
   Shield,
-  AlertTriangle,
   TrendingUp,
 } from 'lucide-react';
 import {
@@ -37,31 +38,44 @@ export function Layout() {
     ? `${user.first_name} ${user.last_name}`
     : user.username;
 
-  const roleLabels: Record<string, string> = {
-    administrateur: 'Administrateur',
-    responsable_risques: 'Responsable des Risques',
-    responsable_org: 'Responsable Organisationnel',
-    auditeur: 'Auditeur / Expert',
-    decideur: 'Décideur',
-    observateur: 'Observateur',
+  type NavItem = {
+    path: string;
+    label: string;
+    icon: LucideIcon;
+    roles: UserRole[];
+    external?: boolean;
+    href?: string;
   };
 
-  const moduleGroups = useMemo(
+  type ModuleGroup = {
+    id: string;
+    label: string;
+    description: string;
+    items: NavItem[];
+  };
+
+  const userRole = user.role as UserRole;
+
+  const roleLabels: Record<string, string> = {
+    system_admin: 'System Administrator',
+    administrateur: 'Administrative Organizer',
+    responsable_risques: 'Risk Manager',
+    responsable_org: 'Organization Manager',
+    auditeur: 'Auditor / Expert',
+    decideur: 'Decision Maker',
+    observateur: 'Observer',
+  };
+
+  const moduleGroups = useMemo<ModuleGroup[]>(
     () => [
       {
         id: 'opage',
         label: 'O-PAGe',
-        description: 'Risques Algorithmiques',
+        description: 'Risk management',
         items: [
           {
-            path: '/opage-risks',
-            label: 'Évaluation des risques',
-            icon: AlertTriangle,
-            roles: ['responsable_risques', 'auditeur'],
-          },
-          {
             path: '/opage-risk-management',
-            label: 'Gestion des risques',
+            label: 'Risk management',
             icon: Database,
             roles: ['responsable_risques'],
           },
@@ -70,29 +84,29 @@ export function Layout() {
       {
         id: 'mpage',
         label: 'M-PAGe',
-        description: 'Capacité de Mitigation',
+        description: 'Mitigation capability',
         items: [
           {
             path: '/dashboard',
-            label: 'Tableau de bord',
+            label: 'Dashboard',
             icon: LayoutDashboard,
             roles: ['administrateur', 'responsable_org', 'observateur'],
           },
           {
             path: '/reference',
-            label: 'Configuration Référentiel',
+            label: 'Reference configuration',
             icon: Database,
             roles: ['administrateur'],
           },
           {
             path: '/mechanisms',
-            label: 'Mécanismes de Mitigation',
+            label: 'Mitigation mechanisms',
             icon: Shield,
             roles: ['administrateur'],
           },
           {
             path: '/campaigns',
-            label: 'Campagnes d\'Évaluation',
+            label: 'Assessment campaigns',
             icon: FileText,
             roles: ['administrateur', 'responsable_org'],
           },
@@ -104,13 +118,13 @@ export function Layout() {
           },
           {
             path: '/results',
-            label: 'Résultats d\'Évaluation',
+            label: 'Assessment results',
             icon: BarChart3,
             roles: ['auditeur', 'observateur'],
           },
           {
             path: '/comparative',
-            label: 'Analyse Comparative',
+            label: 'Comparative analysis',
             icon: FileText,
             roles: ['auditeur', 'observateur'],
           },
@@ -119,11 +133,11 @@ export function Layout() {
       {
         id: 'ipage',
         label: 'I-PAGe',
-        description: 'Simulation d\'Impact',
+        description: 'Impact simulation',
         items: [
           {
             path: '/impact-simulation',
-            label: 'Impact Simulation',
+            label: 'Impact simulation',
             icon: TrendingUp,
             roles: ['responsable_org', 'decideur', 'observateur'],
           },
@@ -132,13 +146,26 @@ export function Layout() {
       {
         id: 'reports',
         label: 'Reporting & Export',
-        description: 'Documentation et export',
+        description: 'Documentation and export',
         items: [
           {
             path: '/export',
-            label: 'Exporter',
+            label: 'Export',
             icon: Download,
             roles: ['administrateur', 'responsable_org', 'auditeur', 'decideur', 'observateur'],
+          },
+        ],
+      },
+      {
+        id: 'system',
+        label: 'Administration',
+        description: 'User account management',
+        items: [
+          {
+            path: '/admin/users',
+            label: 'User management',
+            icon: Shield,
+            roles: ['system_admin'],
           },
         ],
       },
@@ -147,26 +174,22 @@ export function Layout() {
   );
 
   const visibleGroups = moduleGroups.filter((group) =>
-    group.items.some((item) => item.roles.includes(user.role)),
+    group.items.some((item) => item.roles.includes(userRole as UserRole)),
   );
 
   const currentPath = location.pathname;
-  const currentActiveGroup =
-    visibleGroups.find((group) =>
-      group.items.some((item) => !item.external && currentPath.startsWith(item.path)),
-    )?.id ?? 'mpage';
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <div className="flex min-h-screen">
         <aside className="hidden w-80 flex-col border-r border-slate-200 bg-white px-4 py-6 lg:flex">
           <div className="mb-8 flex items-center gap-3 px-2">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white">
-              <Shield className="h-6 w-6" />
+            <div className="h-12 w-12 rounded-2xl overflow-hidden flex items-center justify-center">
+              <img src="/assets/logo_PAGe.PNG" alt="PAGe" className="h-12 w-12 object-cover" />
             </div>
             <div>
               <p className="text-lg font-semibold">PAGe Platform</p>
-              <p className="text-sm text-slate-500">Menu global des modules</p>
+              <p className="text-sm text-slate-500">Global module menu</p>
             </div>
           </div>
 
@@ -174,7 +197,6 @@ export function Layout() {
             <Accordion
               type="single"
               collapsible
-              value={activeGroup ?? currentActiveGroup}
               onValueChange={(value) => setActiveGroup(value ?? undefined)}
               className="space-y-3"
             >
@@ -186,13 +208,13 @@ export function Layout() {
                 >
                   <AccordionTrigger className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-sm font-semibold text-slate-900 hover:bg-slate-100">
                     <span>{group.label}</span>
-                    <span className="text-xs text-slate-500">Voir</span>
+                    <span className="text-xs text-slate-500">View</span>
                   </AccordionTrigger>
                   <AccordionContent className="space-y-2 px-4 pb-4 pt-2">
                     <p className="text-xs uppercase tracking-[0.2em] text-slate-400">{group.description}</p>
                     <div className="space-y-1">
                       {group.items
-                        .filter((item) => item.roles.includes(user.role))
+                        .filter((item) => item.roles.includes(userRole as UserRole))
                         .map((item) => {
                           const Icon = item.icon;
                           return item.external ? (
@@ -232,13 +254,13 @@ export function Layout() {
 
           <div className="mt-auto rounded-3xl border border-slate-200 bg-slate-50 p-4">
             <p className="text-sm font-semibold text-slate-900">{displayName}</p>
-            <p className="text-xs text-slate-500">{roleLabels[user.role] || user.role}</p>
+            <p className="text-xs text-slate-500">{roleLabels[userRole] || userRole}</p>
             <button
               onClick={handleLogout}
               className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-100"
             >
               <LogOut className="h-4 w-4" />
-              Déconnexion
+              Logout
             </button>
           </div>
         </aside>
@@ -248,12 +270,19 @@ export function Layout() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-lg font-semibold">PAGe Platform</p>
-                <p className="text-sm text-slate-500">Navigation globale</p>
+                <p className="text-sm text-slate-500">Global navigation</p>
               </div>
               <div className="rounded-2xl bg-slate-100 px-4 py-2 text-sm text-slate-700">
                 {roleLabels[user.role] || user.role}
               </div>
             </div>
+            <button
+              onClick={handleLogout}
+              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700"
+            >
+              <LogOut className="h-4 w-4" />
+              Logout
+            </button>
           </header>
 
           <main className="min-h-screen bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">

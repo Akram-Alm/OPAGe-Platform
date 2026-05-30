@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router';
 import { ClipboardList, Play, CheckCircle, Calendar } from 'lucide-react';
 import { CAMPAIGNS } from '../../data/mockData';
 import { format } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { enUS } from 'date-fns/locale';
 
 export function Campaigns() {
   const navigate = useNavigate();
@@ -13,10 +13,10 @@ export function Campaigns() {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Mes campagnes d'évaluation
+            My assessment campaigns
           </h1>
           <p className="text-gray-600">
-            Gérez vos campagnes d'évaluation de capacité institutionnelle
+            Manage your institutional capacity assessment campaigns
           </p>
         </div>
 
@@ -30,9 +30,9 @@ export function Campaigns() {
               <div className="flex items-start gap-6">
                 {/* Icon */}
                 <div className={`w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                  campaign.status === 'Complétée' ? 'bg-green-100' : 'bg-blue-100'
+                  campaign.status === 'Completed' ? 'bg-green-100' : 'bg-blue-100'
                 }`}>
-                  {campaign.status === 'Complétée' ? (
+                  {campaign.status === 'Completed' ? (
                     <CheckCircle className="w-7 h-7 text-green-600" />
                   ) : (
                     <ClipboardList className="w-7 h-7 text-blue-600" />
@@ -50,16 +50,16 @@ export function Campaigns() {
                         <div className="flex items-center gap-1">
                           <Calendar className="w-4 h-4" />
                           <span>
-                            {format(new Date(campaign.launchDate), 'dd MMMM yyyy', { locale: fr })}
+                            {format(new Date(campaign.launchDate), 'dd MMMM yyyy', { locale: enUS })}
                           </span>
                         </div>
                         <div>
                           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            campaign.status === 'Complétée'
+                            campaign.status === 'Completed'
                               ? 'bg-green-100 text-green-800'
                               : 'bg-blue-100 text-blue-800'
                           }`}>
-                            {campaign.status}
+                            {campaign.status === 'Completed' ? 'Completed' : campaign.status === 'In Progress' ? 'In progress' : campaign.status}
                           </span>
                         </div>
                       </div>
@@ -70,7 +70,7 @@ export function Campaigns() {
                   {campaign.status === 'En cours' && (
                     <div className="mb-4">
                       <div className="flex items-center justify-between text-sm mb-2">
-                        <span className="text-gray-600">Progression</span>
+                        <span className="text-gray-600">Progress</span>
                         <span className="font-medium text-gray-900">{campaign.progress}%</span>
                       </div>
                       <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
@@ -90,7 +90,7 @@ export function Campaigns() {
                         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
                       >
                         <Play className="w-4 h-4" />
-                        Continuer l'évaluation
+                        Continue assessment
                       </button>
                     ) : (
                       <button
@@ -98,7 +98,7 @@ export function Campaigns() {
                         className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2"
                       >
                         <CheckCircle className="w-4 h-4" />
-                        Voir les résultats
+                        View results
                       </button>
                     )}
                   </div>
@@ -111,9 +111,7 @@ export function Campaigns() {
         {/* Info Box */}
         <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
           <p className="text-sm text-blue-900">
-            <strong>Note :</strong> Une campagne d'évaluation vous permet de mesurer la capacité de votre organisation 
-            à atténuer les risques algorithmiques à travers les 6 piliers : Gouvernance, Juridique, Technique, Humain, 
-            Organisationnel et Financier.
+            <strong>Note :</strong> An assessment campaign lets you measure your organization's capacity to mitigate algorithmic risks across the 6 pillars: Governance, Legal, Technical, Human, Organizational, and Financial.
           </p>
         </div>
       </div>

@@ -27,7 +27,7 @@ export function OPageRisks() {
       // The API may return results array or direct array
       setRisks(Array.isArray(data) ? data : (data as any).results || []);
     } catch (e: any) {
-      setError(e.message || 'Impossible de recuperer les risques depuis O-PAGe');
+      setError(e.message || 'Unable to retrieve risks from O-PAGe');
     } finally {
       setLoading(false);
     }
@@ -44,7 +44,7 @@ export function OPageRisks() {
   const submitIndicatorValue = async (indicatorId: number) => {
     const rawValue = Number(indicatorInputs[indicatorId]);
     if (Number.isNaN(rawValue)) {
-      setError('Veuillez saisir une valeur numérique valide pour l\'indicateur.');
+      setError('Please enter a valid numeric value for the indicator.');
       return;
     }
 
@@ -53,11 +53,11 @@ export function OPageRisks() {
     setSuccessMessage('');
     try {
       await opageApi.createIndicatorValue({ indicator: indicatorId, raw_value: rawValue });
-      setSuccessMessage('Valeur enregistrée avec succès.');
+      setSuccessMessage('Value recorded successfully.');
       setIndicatorInputs((prev) => ({ ...prev, [indicatorId]: '' }));
       fetchRisks();
     } catch (e: any) {
-      setError(e.message || 'Impossible d\'enregistrer la valeur de l\'indicateur.');
+      setError(e.message || 'Unable to save the indicator value.');
     } finally {
       setIndicatorSubmitting((prev) => ({ ...prev, [indicatorId]: false }));
     }
@@ -66,13 +66,13 @@ export function OPageRisks() {
   const getCategoryColor = (category: string) => {
     switch (category?.toUpperCase()) {
       case 'LOW':
-        return { bg: 'bg-green-100', text: 'text-green-800', bar: 'bg-green-500', label: 'Faible' };
+        return { bg: 'bg-green-100', text: 'text-green-800', bar: 'bg-green-500', label: 'Low' };
       case 'MODERATE':
-        return { bg: 'bg-yellow-100', text: 'text-yellow-800', bar: 'bg-yellow-500', label: 'Modere' };
+        return { bg: 'bg-yellow-100', text: 'text-yellow-800', bar: 'bg-yellow-500', label: 'Moderate' };
       case 'HIGH':
-        return { bg: 'bg-orange-100', text: 'text-orange-800', bar: 'bg-orange-500', label: 'Eleve' };
+        return { bg: 'bg-orange-100', text: 'text-orange-800', bar: 'bg-orange-500', label: 'High' };
       case 'CRITICAL':
-        return { bg: 'bg-red-100', text: 'text-red-800', bar: 'bg-red-600', label: 'Critique' };
+        return { bg: 'bg-red-100', text: 'text-red-800', bar: 'bg-red-600', label: 'Critical' };
       default:
         return { bg: 'bg-gray-100', text: 'text-gray-800', bar: 'bg-gray-400', label: 'N/A' };
     }
@@ -104,12 +104,12 @@ export function OPageRisks() {
       <div className="mb-8 flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-semibold text-gray-900">
-            Risques O-PAGe
+            O-PAGe Risks
           </h1>
           <p className="text-gray-600 mt-2">
             {isAuditor
-              ? 'Saisie des valeurs brutes des indicateurs pour chaque risque.'
-              : "Risques identifies par l'observatoire O-PAGe."}
+              ? 'Record raw indicator values for each risk.'
+              : 'Risks identified by the O-PAGe observatory.'}
           </p>
         </div>
         <button
@@ -127,10 +127,10 @@ export function OPageRisks() {
         <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
           <AlertTriangle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="font-medium text-red-900">Erreur de connexion</p>
+            <p className="font-medium text-red-900">Connection error</p>
             <p className="text-sm text-red-700 mt-1">{error}</p>
             <p className="text-xs text-red-600 mt-2">
-              Assurez-vous que la plateforme O-PAGe est demarree (port 8000).
+              Make sure the O-PAGe platform is running (port 8000).
             </p>
           </div>
         </div>
@@ -141,40 +141,40 @@ export function OPageRisks() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <div className="bg-white rounded-lg border border-gray-200 p-6">
             <div className="flex items-center justify-between mb-3">
-              <p className="text-sm font-medium text-gray-600">Risques identifies</p>
+              <p className="text-sm font-medium text-gray-600">Identified risks</p>
               <Activity className="w-5 h-5 text-blue-600" />
             </div>
             <p className="text-3xl font-semibold text-gray-900">{risks.length}</p>
-            <p className="text-xs text-gray-500 mt-2">Depuis O-PAGe</p>
+            <p className="text-xs text-gray-500 mt-2">From O-PAGe</p>
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-6">
             <div className="flex items-center justify-between mb-3">
-              <p className="text-sm font-medium text-gray-600">Score moyen</p>
+              <p className="text-sm font-medium text-gray-600">Average score</p>
               <TrendingUp className="w-5 h-5 text-purple-600" />
             </div>
             <p className="text-3xl font-semibold text-gray-900">
               {(avgScore * 100).toFixed(0)}%
             </p>
-            <p className="text-xs text-gray-500 mt-2">Gravite moyenne</p>
+            <p className="text-xs text-gray-500 mt-2">Average severity</p>
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-6">
             <div className="flex items-center justify-between mb-3">
-              <p className="text-sm font-medium text-gray-600">Risques critiques</p>
+              <p className="text-sm font-medium text-gray-600">Critical risks</p>
               <ShieldAlert className="w-5 h-5 text-red-600" />
             </div>
             <p className="text-3xl font-semibold text-red-600">{criticalCount}</p>
-            <p className="text-xs text-gray-500 mt-2">Niveau critique</p>
+            <p className="text-xs text-gray-500 mt-2">Critical level</p>
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-6">
             <div className="flex items-center justify-between mb-3">
-              <p className="text-sm font-medium text-gray-600">Risques eleves</p>
+              <p className="text-sm font-medium text-gray-600">High risks</p>
               <AlertTriangle className="w-5 h-5 text-orange-600" />
             </div>
             <p className="text-3xl font-semibold text-orange-600">{highCount}</p>
-            <p className="text-xs text-gray-500 mt-2">Niveau eleve</p>
+            <p className="text-xs text-gray-500 mt-2">High level</p>
           </div>
         </div>
       )}
@@ -183,10 +183,9 @@ export function OPageRisks() {
       {loading && (
         <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
           <RefreshCw className="w-8 h-8 text-blue-600 animate-spin mx-auto mb-4" />
-          <p className="text-gray-600">Chargement des risques depuis O-PAGe...</p>
+          <p className="text-gray-600">Loading risks from O-PAGe...</p>
         </div>
       )}
-
       {/* Risks Table */}
       {!loading && !error && successMessage && (
         <div className="mb-6 rounded-3xl border border-green-200 bg-green-50 p-4 text-sm text-green-700">
@@ -197,10 +196,10 @@ export function OPageRisks() {
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="p-6 border-b border-gray-200">
             <h2 className="text-lg font-semibold text-gray-900">
-              Tableau des risques
+              Risk table
             </h2>
             <p className="text-sm text-gray-500 mt-1">
-              Donnees provenant de l'observatoire O-PAGe
+              Data from the O-PAGe observatory
             </p>
           </div>
           <div className="overflow-x-auto">
@@ -208,19 +207,19 @@ export function OPageRisks() {
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
                   <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">
-                    Risque
+                    Risk
                   </th>
                   <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">
                     Score
                   </th>
                   <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">
-                    Niveau
+                    Level
                   </th>
                   <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">
-                    Indicateurs
+                    Indicators
                   </th>
                   <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">
-                    Mecanismes (RMM)
+                    Mechanisms (RMM)
                   </th>
                 </tr>
               </thead>
@@ -266,7 +265,7 @@ export function OPageRisks() {
                       </td>
                       <td className="px-6 py-4">
                         <span className="text-sm text-gray-600">
-                          {indicatorCount} indicateur{indicatorCount > 1 ? 's' : ''}
+                          {indicatorCount} indicator{indicatorCount > 1 ? 's' : ''}
                         </span>
                       </td>
                       <td className="px-6 py-4">
@@ -287,7 +286,7 @@ export function OPageRisks() {
       {!loading && !error && risks.length > 0 && (
         <div className="mt-8 space-y-6">
           <h2 className="text-lg font-semibold text-gray-900">
-            Detail des indicateurs par risque
+            Indicator details by risk
           </h2>
           {risks.map((risk) => (
             <div
@@ -312,11 +311,11 @@ export function OPageRisks() {
                     <thead>
                       <tr className="text-xs text-gray-500 uppercase">
                         <th className="text-left pb-2">Indicateur</th>
-                        <th className="text-left pb-2">Poids</th>
+                        <th className="text-left pb-2">Weight</th>
                         <th className="text-left pb-2">Type</th>
-                        <th className="text-left pb-2">Valeur brute</th>
-                        <th className="text-left pb-2">Valeur normalisee</th>
-                        {isAuditor && <th className="text-left pb-2">Saisie</th>}
+                        <th className="text-left pb-2">Raw Value</th>
+                        <th className="text-left pb-2">Normalized Value</th>
+                        {isAuditor && <th className="text-left pb-2">Input</th>}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
@@ -341,7 +340,7 @@ export function OPageRisks() {
                                 <input
                                   type="number"
                                   step="0.01"
-                                  placeholder={ind.val_min?.toString() ?? 'Valeur'}
+                                  placeholder={ind.val_min?.toString() ?? 'Value'}
                                   value={indicatorInputs[ind.id] ?? ''}
                                   onChange={(e) => handleIndicatorChange(ind.id, e.target.value)}
                                   className="w-full rounded-2xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-900"
@@ -351,7 +350,7 @@ export function OPageRisks() {
                                   disabled={indicatorSubmitting[ind.id]}
                                   className="rounded-2xl bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
                                 >
-                                  {indicatorSubmitting[ind.id] ? 'Envoi...' : 'Valider'}
+                                  {indicatorSubmitting[ind.id] ? 'Sending...' : 'Submit'}
                                 </button>
                               </div>
                             </td>
@@ -363,7 +362,7 @@ export function OPageRisks() {
                 </div>
               ) : (
                 <div className="p-4 text-center text-sm text-gray-500">
-                  Aucun indicateur renseigne
+                  No indicator entered
                 </div>
               )}
             </div>
@@ -376,10 +375,10 @@ export function OPageRisks() {
         <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
           <AlertTriangle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-gray-900 mb-2">
-            Aucun risque trouve
+            No risks found
           </h3>
           <p className="text-gray-600">
-            La plateforme O-PAGe ne contient pas encore de risques.
+            The O-PAGe platform does not contain any risks yet.
           </p>
         </div>
       )}
@@ -387,9 +386,9 @@ export function OPageRisks() {
       {/* Info */}
       <div className="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-4">
         <p className="text-sm text-blue-800">
-          <strong>Note :</strong> Les donnees ci-dessus sont recuperees en temps reel
-          depuis l'API O-PAGe. Toute modification dans O-PAGe sera automatiquement refletee
-          ici lors de l'actualisation.
+          <strong>Note:</strong> The data above is retrieved in real time
+          from the O-PAGe API. Any changes in O-PAGe will be automatically reflected
+          here when refreshed.
         </p>
       </div>
     </div>

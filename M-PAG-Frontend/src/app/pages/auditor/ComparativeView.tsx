@@ -105,7 +105,7 @@ export function ComparativeView() {
         setCurrentCampaign(completed[0] || null);
         setPreviousCampaign(completed[1] || null);
       } catch (err) {
-        setError('Impossible de charger les campagnes.');
+        setError('Unable to load campaigns.');
         console.error(err);
       }
     };
@@ -128,7 +128,7 @@ export function ComparativeView() {
         const previous = await campaignsApi.results(previousCampaign.id);
         setPreviousResults(previous);
       } catch (err) {
-        setError('Impossible de charger les résultats comparatifs.');
+        setError('Unable to load comparative results.');
         console.error(err);
       } finally {
         setLoading(false);
@@ -139,7 +139,7 @@ export function ComparativeView() {
   }, [currentCampaign, previousCampaign]);
 
   if (loading) {
-    return <div className="p-8">Chargement des données comparatives...</div>;
+    return <div className="p-8">Loading comparative data...</div>;
   }
 
   if (error) {
@@ -149,8 +149,8 @@ export function ComparativeView() {
   if (!currentCampaign || !previousCampaign || currentCampaign.id === previousCampaign.id) {
     return (
       <div className="p-8">
-        <h1 className="text-3xl font-semibold text-gray-900">Analyse comparative</h1>
-        <p className="mt-4 text-gray-600">Sélectionne deux évaluations différentes pour comparer leurs résultats.</p>
+        <h1 className="text-3xl font-semibold text-gray-900">Comparative analysis</h1>
+        <p className="mt-4 text-gray-600">Select two different assessments to compare their results.</p>
       </div>
     );
   }
@@ -164,17 +164,17 @@ export function ComparativeView() {
     <div className="p-8">
       <div className="mb-8">
         <h1 className="text-3xl font-semibold text-gray-900">
-          Analyse comparative
+          Comparative analysis
         </h1>
         <p className="text-gray-600 mt-2">
-          Choisissez deux évaluations à comparer.
+          Choose two assessments to compare.
         </p>
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 p-6 mb-8">
         <div className="grid sm:grid-cols-2 gap-6">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Campagne actuelle</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Current campaign</label>
             <select
               value={currentCampaign?.id || ''}
               onChange={(e) => {
@@ -183,7 +183,7 @@ export function ComparativeView() {
               }}
               className="w-full border border-gray-300 rounded-lg px-3 py-2"
             >
-              <option value="">Sélectionner une campagne</option>
+              <option value="">Select a campaign</option>
               {completedCampaigns.map((campaign) => (
                 <option key={campaign.id} value={campaign.id}>
                   {campaign.name}
@@ -192,7 +192,7 @@ export function ComparativeView() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Campagne précédente</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Previous campaign</label>
             <select
               value={previousCampaign?.id || ''}
               onChange={(e) => {
@@ -201,7 +201,7 @@ export function ComparativeView() {
               }}
               className="w-full border border-gray-300 rounded-lg px-3 py-2"
             >
-              <option value="">Sélectionner une campagne</option>
+              <option value="">Select a campaign</option>
               {completedCampaigns.map((campaign) => (
                 <option key={campaign.id} value={campaign.id}>
                   {campaign.name}
@@ -212,7 +212,7 @@ export function ComparativeView() {
         </div>
         {completedCampaigns.length < 2 && (
           <p className="mt-4 text-sm text-yellow-600">
-            Il faut au moins deux campagnes complétées pour comparer les résultats.
+            At least two completed campaigns are required to compare results.
           </p>
         )}
       </div>
@@ -220,12 +220,12 @@ export function ComparativeView() {
       {/* GPM Comparison */}
       <div className="bg-white rounded-lg border border-gray-200 p-6 mb-8">
         <h2 className="text-lg font-semibold text-gray-900 mb-6">
-          Évolution du GPM global
+          Overall GPM trend
         </h2>
         <div className="grid grid-cols-2 gap-8">
           <div>
             <p className="text-sm text-gray-600 mb-2">
-              {previousCampaign?.name || 'Campagne précédente'}
+              {previousCampaign?.name || 'Previous campaign'}
             </p>
             <p className="text-4xl font-semibold text-gray-400">
               {(previousGPM * 100).toFixed(0)}%
@@ -233,7 +233,7 @@ export function ComparativeView() {
           </div>
           <div>
             <p className="text-sm text-gray-600 mb-2">
-              {currentCampaign?.name || 'Campagne actuelle'}
+              {currentCampaign?.name || 'Current campaign'}
             </p>
             <div className="flex items-baseline gap-3">
               <p className="text-4xl font-semibold text-blue-600">
@@ -264,10 +264,10 @@ export function ComparativeView() {
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden mb-8">
         <div className="p-6 border-b border-gray-200">
           <h2 className="text-lg font-semibold text-gray-900">
-            Évolution par pilier
+            Pillar trend
           </h2>
           <p className="text-sm text-gray-500 mt-1">
-            Comparaison entre {previousCampaign?.name || 'période précédente'} et {currentCampaign?.name || 'période actuelle'}.
+            Comparison between {previousCampaign?.name || 'previous period'} and {currentCampaign?.name || 'current period'}.
           </p>
         </div>
         <div className="overflow-x-auto">
@@ -275,16 +275,16 @@ export function ComparativeView() {
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
                 <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">
-                  Pilier
+                  Pillar
                 </th>
                 <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">
-                  {previousCampaign?.name || 'Précédent'}
+                  {previousCampaign?.name || 'Previous'}
                 </th>
                 <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">
                   {currentCampaign?.name || 'Actuel'}
                 </th>
                 <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">
-                  Évolution
+                  Change
                 </th>
                 <th className="px-6 py-4 text-left text-sm font-medium text-gray-700">
                   Visualisation
@@ -325,7 +325,7 @@ export function ComparativeView() {
                       {change.trend === 'same' && (
                         <div className="flex items-center gap-2 text-gray-500">
                           <Minus className="w-4 h-4" />
-                          <span>Inchangé</span>
+                          <span>No change</span>
                         </div>
                       )}
                     </td>
@@ -363,22 +363,22 @@ export function ComparativeView() {
 
       {/* Summary */}
       <div className="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-6">
-        <h3 className="font-semibold text-blue-900 mb-3">Synthèse</h3>
+        <h3 className="font-semibold text-blue-900 mb-3">Summary</h3>
         <div className="space-y-2 text-sm text-blue-800">
           <p>
-            • Le score GPM global a progressé de{' '}
+            • The overall GPM score improved by{' '}
             <span className="font-medium">
               {(gpmChange.value * 100).toFixed(0)}%
             </span>{' '}
-            entre les deux périodes.
+            between the two periods.
           </p>
           <p>
             • {currentPillars.filter((pillar) => pillar.currentScore > pillar.previousScore).length}{' '}
-            piliers en amélioration.
+            pillars improved.
           </p>
           <p>
             • {currentPillars.filter((pillar) => pillar.currentScore < pillar.previousScore).length}{' '}
-            piliers en régression.
+            pillars declined.
           </p>
         </div>
       </div>

@@ -14,14 +14,12 @@ Le projet PAGe est structuré en trois modules indépendants mais interconnecté
                │
        ┌───────┼───────┬──────────┐
        ▼       ▼       ▼          ▼
-   ┌────────┐ ┌──────┐ ┌──────┐ ┌────────┐
-   │ Postgres│ │O-PAGe│ │M-PAGe│ │I-PAGe │
-   │        │ │      │ │      │ │       │
-   │Backend │ │Backend Frontend│ Frontend
-   │DB      │ │+Front         │
-   └────────┘ └──────┘ └──────┘ └────────┘
-       Port    Ports   Ports    Ports
-       5432   8000/3k 8001/5k  3002
+   ┌────────┐ ┌──────┐ ┌────────┐ 
+   │Postgres│ │O-PAGe│ │ M-PAGe │
+   │        │ │      │ │ I-PAGe │
+   │Backend │ │Backend │ O-PAGe │
+   │DB      │ │        │frontend│
+   └────────┘ └──────┘ └────────┘ 
 ```
 
 ## 🚀 Démarrage rapide
@@ -35,10 +33,8 @@ docker compose up --build
 Cela lance **automatiquement** :
 1. PostgreSQL (port 5432)
 2. Backend O-PAGe (port 8000)
-3. Frontend O-PAGe (port 3000)
 4. Backend M-PAGe (port 8001)
-5. Frontend M-PAGe (port 5173)
-6. Frontend I-PAGe (port 3002)
+5. Frontend O-PAGe et M-PAGe ET I-PAGe (port 5173)
 
 ## 📱 Accéder aux applications
 

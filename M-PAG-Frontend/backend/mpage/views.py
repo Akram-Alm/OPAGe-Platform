@@ -19,8 +19,10 @@ from .models import (
     Campaign, ItemResponse,
     ReadinessLevel, RMMCResult, RMCResult, GPMResult,
 )
+from .models_admin import SystemAdmin
 from .serializers import (
     UserSerializer, KeyPillarSerializer, KeyPillarListSerializer,
+    UserCreateUpdateSerializer, SystemAdminSerializer,
     DimensionSerializer, FactorSerializer, ItemSerializer,
     RMMSerializer, RMMCreateSerializer, RMMKeyPillarWeightSerializer,
     CampaignSerializer, ItemResponseSerializer,
@@ -28,6 +30,48 @@ from .serializers import (
     RMCResultSerializer, GPMResultSerializer,
 )
 from .calculations import run_full_calculation
+from django.contrib.auth.models import Group
+from rest_framework.permissions import BasePermission, IsAuthenticated
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+# Permission: only superuser or users in group 'administrateur' can manage users
+class IsOrganisateurAdmin(BasePermission):
+    def has_permission(self, request, view):
+        # Debug: log cookies/session/user to troubleshoot 403 issues
+        try:
+            logger.debug("IsOrganisateurAdmin: COOKIES=%s SESSION_KEYS=%s USER=%s AUTH=%s HTTP_COOKIE=%s",
+                         dict(request.COOKIES), list(request.session.keys()),
+                         getattr(request.user, 'username', None), getattr(request.user, 'is_authenticated', False),
+                         request.META.get('HTTP_COOKIE'))
+            # Also print to stdout to ensure visibility in container logs
+            try:
+                print("DEBUG IsOrganisateurAdmin: COOKIES=", dict(request.COOKIES))
+                print("DEBUG IsOrganisateurAdmin: SESSION_KEYS=", list(request.session.keys()))
+                print("DEBUG IsOrganisateurAdmin: USER=", getattr(request.user, 'username', None), "AUTH=", getattr(request.user, 'is_authenticated', False))
+                print("DEBUG IsOrganisateurAdmin: HTTP_COOKIE=", request.META.get('HTTP_COOKIE'))
+            except Exception:
+                print("DEBUG IsOrganisateurAdmin: failed to print debug info")
+        except Exception:
+            logger.exception("Failed to log request debug info in IsOrganisateurAdmin")
+
+        # Allow system_admin session (separate model) to access admin endpoints
+        if request.session.get('system_admin_id'):
+            logger.debug('IsOrganisateurAdmin: allowed via system_admin_id=%s', request.session.get('system_admin_id'))
+            return True
+
+        user = request.user
+        if not user or not user.is_authenticated:
+            logger.debug('IsOrganisateurAdmin: denied - no authenticated user')
+            return False
+        if user.is_superuser:
+            logger.debug('IsOrganisateurAdmin: allowed - user is superuser')
+            return True
+        is_admin = user.groups.filter(name='administrateur').exists()
+        logger.debug('IsOrganisateurAdmin: allowed_via_group=%s', is_admin)
+        return is_admin
 
 LEGACY_PILLAR_CODES = [
     'governance',
@@ -47,16 +91,37 @@ LEGACY_PILLAR_CODES = [
 @api_view(['POST'])
 @authentication_classes([])
 @permission_classes([AllowAny])
+@csrf_exempt
 def login_view(request):
-    """Session-based login"""
+    """Session-based login - supports both SystemAdmin and regular User"""
     username = request.data.get('username', '')
     password = request.data.get('password', '')
+    
+    # Try SystemAdmin first
+    try:
+        system_admin = SystemAdmin.objects.get(username=username)
+        if system_admin.check_password(password):
+            request.session['system_admin_id'] = system_admin.id
+            request.session['system_admin_username'] = system_admin.username
+            return Response({
+                'id': system_admin.id,
+                'username': system_admin.username,
+                'email': system_admin.email,
+                'first_name': system_admin.first_name,
+                'last_name': system_admin.last_name,
+                'role': 'system_admin',
+            })
+    except SystemAdmin.DoesNotExist:
+        pass
+    
+    # Try regular User
     user = authenticate(request, username=username, password=password)
     if user:
         login(request, user)
         return Response(UserSerializer(user).data)
+    
     return Response(
-        {'error': 'Identifiants invalides'},
+        {'error': 'Invalid credentials'},
         status=status.HTTP_401_UNAUTHORIZED,
     )
 
@@ -65,17 +130,31 @@ def login_view(request):
 @authentication_classes([])
 @permission_classes([AllowAny])
 def logout_view(request):
-    """Session logout"""
+    """Session logout - handles both SystemAdmin and User sessions"""
+    request.session.pop('system_admin_id', None)
+    request.session.pop('system_admin_username', None)
     logout(request)
-    return Response({'message': 'Deconnexion reussie'})
+    return Response({'message': 'Logout successful'})
 
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def me_view(request):
-    """Get current authenticated user"""
+    """Get current authenticated user - supports both SystemAdmin and User"""
+    
+    # Check if SystemAdmin is logged in
+    system_admin_id = request.session.get('system_admin_id')
+    if system_admin_id:
+        try:
+            system_admin = SystemAdmin.objects.get(id=system_admin_id)
+            return Response(SystemAdminSerializer(system_admin).data)
+        except SystemAdmin.DoesNotExist:
+            pass
+    
+    # Check if regular User is logged in
     if request.user.is_authenticated:
         return Response(UserSerializer(request.user).data)
+    
     return Response({'user': None}, status=status.HTTP_401_UNAUTHORIZED)
 
 
@@ -272,7 +351,7 @@ class CampaignViewSet(viewsets.ModelViewSet):
         
         if 'file' not in request.FILES:
             print("DEBUG: No file in request.FILES")
-            return Response({'error': 'Aucun fichier fourni'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': 'No file provided'}, status=status.HTTP_400_BAD_REQUEST)
             
         uploaded_file = request.FILES['file']
         filename = uploaded_file.name.lower()
@@ -286,7 +365,7 @@ class CampaignViewSet(viewsets.ModelViewSet):
             print(f"DEBUG: File read successfully. Columns: {list(df.columns)}")
         except Exception as e:
             print(f"DEBUG: Error reading file: {str(e)}")
-            return Response({'error': f'Erreur de lecture du fichier: {str(e)}'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': f'File read error: {str(e)}'}, status=status.HTTP_400_BAD_REQUEST)
             
         # Ensure we have the required 'Question Code' column
         # Try both 'Question Code' and 'Question Code' with spaces
@@ -297,14 +376,14 @@ class CampaignViewSet(viewsets.ModelViewSet):
         
         if not q_code_col:
             print(f"DEBUG: Missing 'Question Code' column. Found: {list(df.columns)}")
-            return Response({'error': 'Colonne "Question Code" manquante dans le fichier.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': 'Missing "Question Code" column in the file.'}, status=status.HTTP_400_BAD_REQUEST)
             
         # Find all columns that start with 'Resp' (case insensitive and strip)
         resp_cols = [c for c in df.columns if str(c).strip().lower().startswith('resp')]
         
         if not resp_cols:
             print("DEBUG: No columns starting with 'Resp' found.")
-            return Response({'error': 'Aucune colonne de réponse trouvée (doivent commencer par "Resp").'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': 'No response columns found (must start with "Resp").'}, status=status.HTTP_400_BAD_REQUEST)
             
         items_map = {item.code: item for item in Item.objects.all()}
         created_count = 0
@@ -354,7 +433,7 @@ class CampaignViewSet(viewsets.ModelViewSet):
             campaign.save()
             
         return Response({
-            'message': f'Importation réussie : {created_count} réponses traitées.',
+            'message': f'Import successful: {created_count} responses processed.',
             'answered': answered,
             'total_items': total_items,
             'progress': round((answered / total_items) * 100, 1) if total_items else 0,
@@ -370,6 +449,35 @@ class ItemResponseViewSet(viewsets.ModelViewSet):
         campaign_id = self.request.query_params.get('campaign')
         if campaign_id:
             qs = qs.filter(campaign_id=campaign_id)
+        return qs
+
+
+class UserViewSet(viewsets.ModelViewSet):
+    queryset = User.objects.all().order_by('username')
+    # choose serializer dynamically
+    def get_serializer_class(self):
+        if self.action in ('create', 'update', 'partial_update'):
+            return UserCreateUpdateSerializer
+        return UserSerializer
+
+    permission_classes = [IsOrganisateurAdmin]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        # Exclude system admin accounts from the regular user list
+        from .models_admin import SystemAdmin
+        admin_usernames = list(SystemAdmin.objects.values_list('username', flat=True))
+        qs = qs.exclude(is_superuser=True)
+        if admin_usernames:
+            qs = qs.exclude(username__in=admin_usernames)
+        q = self.request.query_params.get('q')
+        if q:
+            qs = qs.filter(
+                Q(username__icontains=q) |
+                Q(email__icontains=q) |
+                Q(first_name__icontains=q) |
+                Q(last_name__icontains=q)
+            )
         return qs
 
 
@@ -458,12 +566,12 @@ def opage_risks(request):
         return Response(resp.json())
     except requests.exceptions.ConnectionError:
         return Response(
-            {'error': 'Impossible de se connecter a O-PAGe. Verifiez que le service est demarre.'},
+            {'error': 'Unable to connect to O-PAGe. Ensure the service is running.'},
             status=status.HTTP_503_SERVICE_UNAVAILABLE,
         )
     except Exception as e:
         return Response(
-            {'error': f'Erreur lors de la connexion a O-PAGe: {str(e)}'},
+            {'error': f'Error connecting to O-PAGe: {str(e)}'},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
 
@@ -483,12 +591,12 @@ def opage_key_pillars(request):
         return Response(resp.json())
     except requests.exceptions.ConnectionError:
         return Response(
-            {'error': 'Impossible de se connecter a O-PAGe. Verifiez que le service est demarre.'},
+            {'error': 'Unable to connect to O-PAGe. Ensure the service is running.'},
             status=status.HTTP_503_SERVICE_UNAVAILABLE,
         )
     except Exception as e:
         return Response(
-            {'error': f'Erreur lors de la connexion a O-PAGe: {str(e)}'},
+            {'error': f'Error connecting to O-PAGe: {str(e)}'},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
 
@@ -553,12 +661,12 @@ def opage_key_pillar_detail(request, pk):
             return Response(resp.json())
     except requests.exceptions.ConnectionError:
         return Response(
-            {'error': 'Impossible de se connecter a O-PAGe. Verifiez que le service est demarre.'},
+            {'error': 'Unable to connect to O-PAGe. Ensure the service is running.'},
             status=status.HTTP_503_SERVICE_UNAVAILABLE,
         )
     except Exception as e:
         return Response(
-            {'error': f'Erreur lors de la connexion a O-PAGe: {str(e)}'},
+            {'error': f'Error connecting to O-PAGe: {str(e)}'},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
 
@@ -573,7 +681,7 @@ def opage_risk_scores(request):
         return Response(resp.json())
     except requests.exceptions.ConnectionError:
         return Response(
-            {'error': 'Impossible de se connecter a O-PAGe.'},
+            {'error': 'Unable to connect to O-PAGe.'},
             status=status.HTTP_503_SERVICE_UNAVAILABLE,
         )
     except Exception as e:
@@ -596,12 +704,12 @@ def opage_indicators(request):
         return Response(resp.json())
     except requests.exceptions.ConnectionError:
         return Response(
-            {'error': 'Impossible de se connecter a O-PAGe. Verifiez que le service est demarre.'},
+            {'error': 'Unable to connect to O-PAGe. Ensure the service is running.'},
             status=status.HTTP_503_SERVICE_UNAVAILABLE,
         )
     except Exception as e:
         return Response(
-            {'error': f'Erreur lors de la connexion a O-PAGe: {str(e)}'},
+            {'error': f'Error connecting to O-PAGe: {str(e)}'},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
 
@@ -619,11 +727,11 @@ def opage_indicator_values(request):
         return Response(resp.json())
     except requests.exceptions.ConnectionError:
         return Response(
-            {'error': 'Impossible de se connecter a O-PAGe. Verifiez que le service est demarre.'},
+            {'error': 'Unable to connect to O-PAGe. Ensure the service is running.'},
             status=status.HTTP_503_SERVICE_UNAVAILABLE,
         )
     except Exception as e:
         return Response(
-            {'error': f'Erreur lors de la connexion a O-PAGe: {str(e)}'},
+            {'error': f'Error connecting to O-PAGe: {str(e)}'},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )

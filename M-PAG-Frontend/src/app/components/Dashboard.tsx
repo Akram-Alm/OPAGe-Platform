@@ -9,11 +9,11 @@ export function Dashboard() {
   const getWelcomeMessage = () => {
     switch (user?.role) {
       case 'risk_manager':
-        return 'Saisissez les risques O-PAGe, gererez les mecanismes de mitigation et consultez le referentiel';
+        return 'Enter O-PAGe risks, manage mitigation mechanisms, and review the reference data';
       case 'manager':
-        return 'Completez vos evaluations de capacite institutionnelle';
+        return 'Complete your institutional capacity assessments';
       case 'auditor':
-        return 'Analysez les resultats et redigez vos recommandations';
+        return 'Analyze results and prepare your recommendations';
       default:
         return '';
     }
@@ -23,29 +23,29 @@ export function Dashboard() {
     if (user?.role === 'risk_manager') {
       return [
         {
-          title: 'Saisie des risques O-PAGe',
-          description: 'Entrer les indicateurs, normaliser les valeurs et générer les scores de risque',
+          title: 'O-PAGe risk entry',
+          description: 'Enter indicators, normalize values, and generate risk scores',
           icon: AlertTriangle,
           color: 'bg-red-500',
           action: () => navigate('/opage-risks'),
         },
         {
-          title: 'Gestion des risques O-PAGe',
-          description: 'Analyser, suivre et prioriser les risques détectés par l\'observatoire',
+          title: 'O-PAGe risk management',
+          description: 'Analyze, track, and prioritize risks detected by the observatory',
           icon: Database,
           color: 'bg-slate-500',
           action: () => navigate('/opage-risk-management'),
         },
         {
-          title: 'Mecanismes de mitigation',
-          description: 'Gerer les RMM et configurer les poids des piliers',
+          title: 'Mitigation mechanisms',
+          description: 'Manage RMMs and configure pillar weights',
           icon: Shield,
           color: 'bg-purple-500',
           action: () => navigate('/mechanisms'),
         },
         {
-          title: 'Referentiel',
-          description: 'Configurer les piliers, dimensions, facteurs et items',
+          title: 'Reference',
+          description: 'Configure pillars, dimensions, factors, and items',
           icon: FileText,
           color: 'bg-blue-500',
           action: () => navigate('/reference'),
@@ -56,8 +56,8 @@ export function Dashboard() {
     if (user?.role === 'manager') {
       return [
         {
-          title: 'Mes campagnes',
-          description: 'Voir et completer les evaluations en cours',
+          title: 'My campaigns',
+          description: 'View and complete ongoing assessments',
           icon: FileText,
           color: 'bg-blue-500',
           action: () => navigate('/campaigns'),
@@ -68,15 +68,15 @@ export function Dashboard() {
     if (user?.role === 'auditor') {
       return [
         {
-          title: 'Resultats M-PAGe',
-          description: 'Voir les tableaux de bord et analyses',
+          title: 'M-PAGe results',
+          description: 'View dashboards and analyses',
           icon: BarChart3,
           color: 'bg-green-500',
           action: () => navigate('/results'),
         },
         {
-          title: 'Vue comparative',
-          description: 'Comparer les evolutions entre campagnes',
+          title: 'Comparative view',
+          description: 'Compare results across campaigns',
           icon: BarChart3,
           color: 'bg-indigo-500',
           action: () => navigate('/comparative'),
@@ -98,7 +98,7 @@ export function Dashboard() {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Bienvenue, {displayName}
+            Welcome, {displayName}
           </h1>
           <p className="text-gray-600">{getWelcomeMessage()}</p>
         </div>
@@ -110,14 +110,13 @@ export function Dashboard() {
               <Shield className="w-8 h-8" />
             </div>
             <div>
-              <h2 className="text-2xl font-bold mb-2">Module M-PAGe</h2>
+              <h2 className="text-2xl font-bold mb-2">M-PAGe Module</h2>
               <p className="text-blue-100 mb-4">
-                Evaluation de la capacite institutionnelle a attenuer les risques algorithmiques
+                Assessment of your institution’s capacity to mitigate algorithmic risks
               </p>
               <div className="bg-white/10 rounded-lg p-4 backdrop-blur-sm">
                 <p className="text-sm">
-                  Ce module evalue si votre organisation dispose des moyens humains, techniques, juridiques, 
-                  financiers, organisationnels et de gouvernance pour repondre aux risques identifies.
+                  This module evaluates whether your organization has the human, technical, legal, financial, organizational, and governance capabilities to address identified risks.
                 </p>
               </div>
             </div>
@@ -126,7 +125,7 @@ export function Dashboard() {
 
         {/* Quick Actions */}
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Actions rapides</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick actions</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {quickActions.map((action, index) => {
               const Icon = action.icon;
@@ -153,16 +152,16 @@ export function Dashboard() {
 
         {/* System Info */}
         <div className="mt-8 bg-gray-100 rounded-xl p-6">
-          <h4 className="font-semibold text-gray-900 mb-3">Structure de donnees M-PAGe</h4>
+          <h4 className="font-semibold text-gray-900 mb-3">M-PAGe data structure</h4>
           <div className="text-sm text-gray-700 space-y-2">
-            <p>Les scores remontent selon la hierarchie suivante :</p>
+            <p>The scores roll up through the hierarchy as follows:</p>
             <div className="bg-white rounded-lg p-4 font-mono text-xs space-y-1">
-              <div>Items (1-5) → Score du Facteur</div>
-              <div className="ml-4">Facteurs → Score de la Dimension</div>
-              <div className="ml-8">Dimensions → Readiness Level (RL) du Pilier</div>
-              <div className="ml-12">Piliers → RMMC du Mecanisme</div>
-              <div className="ml-16">Mecanismes → RMC du Risque</div>
-              <div className="ml-20">Risques → GPM (Score global)</div>
+              <div>Items (1-5) → Factor score</div>
+              <div className="ml-4">Factors → Dimension score</div>
+              <div className="ml-8">Dimensions → Pillar readiness level (RL)</div>
+              <div className="ml-12">Pillars → Mechanism RMMC</div>
+              <div className="ml-16">Mechanisms → Risk RMC</div>
+              <div className="ml-20">Risks → Global Performance Metric (GPM)</div>
             </div>
           </div>
         </div>

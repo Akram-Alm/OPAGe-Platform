@@ -24,7 +24,7 @@ export function CreateMechanism() {
           setSelectedRiskId(risks[0].id);
         }
       } catch (e: any) {
-        setError(e.message || 'Impossible de charger les risques O-PAGe.');
+        setError(e.message || 'Unable to load O-PAGe risks.');
       } finally {
         setLoading(false);
       }
@@ -38,13 +38,13 @@ export function CreateMechanism() {
     setError('');
 
     if (!selectedRiskId) {
-      setError('Veuillez sélectionner un risque associé.');
+      setError('Please select an associated risk.');
       return;
     }
 
     const risk = availableRisks.find((item) => item.id === selectedRiskId);
     if (!risk) {
-      setError('Risque O-PAGe introuvable.');
+      setError('O-PAGe risk not found.');
       return;
     }
 
@@ -57,7 +57,7 @@ export function CreateMechanism() {
       });
       navigate('/mechanisms');
     } catch (e: any) {
-      setError(e.message || "Impossible de créer le mécanisme. Vérifiez l'API.");
+      setError(e.message || "Unable to create the mechanism. Check the API.");
     } finally {
       setSaving(false);
     }
@@ -71,13 +71,13 @@ export function CreateMechanism() {
           className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
-          Retour aux mécanismes
+          Back to mechanisms
         </Link>
         <h1 className="text-3xl font-semibold text-gray-900">
-          Créer un nouveau mécanisme
+          Create a new mechanism
         </h1>
         <p className="text-gray-600 mt-2">
-          Ajoutez un nouveau mécanisme de mitigation pour un risque O-PAGe.
+          Add a new mitigation mechanism for an O-PAGe risk.
         </p>
       </div>
 
@@ -88,7 +88,7 @@ export function CreateMechanism() {
               htmlFor="name"
               className="block text-sm font-medium text-gray-700 mb-2"
             >
-              Nom du mécanisme <span className="text-red-500">*</span>
+              Mechanism name <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
@@ -96,7 +96,7 @@ export function CreateMechanism() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Ex: Mécanisme de validation des modèles"
+              placeholder="e.g. Model validation mechanism"
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -106,7 +106,7 @@ export function CreateMechanism() {
               htmlFor="risk"
               className="block text-sm font-medium text-gray-700 mb-2"
             >
-              Risque associé <span className="text-red-500">*</span>
+              Associated risk <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <select
@@ -128,9 +128,7 @@ export function CreateMechanism() {
 
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
             <p className="text-sm text-blue-800">
-              <strong>Information:</strong> Après la création du mécanisme, vous
-              pourrez configurer les poids des piliers dans l'écran de
-              configuration.
+              <strong>Note:</strong> After creating the mechanism, you can configure pillar weights on the configuration screen.
             </p>
           </div>
 
@@ -147,13 +145,13 @@ export function CreateMechanism() {
               className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
             >
               <Save className="w-5 h-5" />
-              Créer le mécanisme
+              Create mechanism
             </button>
             <Link
               to="/mechanisms"
               className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              Annuler
+              Cancel
             </Link>
           </div>
         </form>

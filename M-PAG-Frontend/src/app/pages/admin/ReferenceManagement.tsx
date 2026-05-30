@@ -118,7 +118,7 @@ export function ReferenceManagement() {
       
       setPillars(pillarsWithDims);
     } catch (error) {
-      toast.error('Erreur lors du chargement du référentiel');
+      toast.error('Error loading reference');
     } finally {
       setIsLoading(false);
     }
@@ -153,35 +153,35 @@ export function ReferenceManagement() {
   };
 
   const handleDeleteDimension = async (id: number) => {
-    if (!window.confirm('Confirmer la suppression de cette dimension ?')) return;
+    if (!window.confirm('Confirm deletion of this dimension?')) return;
     try {
       await dimensionsApi.delete(id);
-      toast.success('Dimension supprimée');
+      toast.success('Dimension deleted');
       fetchPillars();
     } catch (e) {
-      toast.error('Erreur lors de la suppression');
+      toast.error('Error deleting dimension');
     }
   };
 
   const handleDeleteFactor = async (id: number) => {
-    if (!window.confirm('Confirmer la suppression de ce facteur ?')) return;
+    if (!window.confirm('Confirm deletion of this factor?')) return;
     try {
       await factorsApi.delete(id);
-      toast.success('Facteur supprimé');
+      toast.success('Factor deleted');
       fetchPillars();
     } catch (e) {
-      toast.error('Erreur lors de la suppression');
+      toast.error('Error deleting factor');
     }
   };
 
   const handleDeleteItem = async (id: number) => {
-    if (!window.confirm('Confirmer la suppression de cette question ?')) return;
+    if (!window.confirm('Confirm deletion of this question?')) return;
     try {
       await itemsApi.delete(id);
-      toast.success('Question supprimée');
+      toast.success('Question deleted');
       fetchPillars();
     } catch (e) {
-      toast.error('Erreur lors de la suppression');
+      toast.error('Error deleting question');
     }
   };
 
@@ -197,10 +197,10 @@ export function ReferenceManagement() {
     <div className="p-8">
       <div className="mb-8">
         <h1 className="text-3xl font-semibold text-gray-900">
-          Gestion du référentiel
+          Reference Management
         </h1>
         <p className="text-gray-600 mt-2">
-          Configuration de la structure hiérarchique : Piliers, Dimensions, Facteurs et Items
+          Configure the hierarchical structure: Pillars, Dimensions, Factors, and Items
         </p>
       </div>
 
@@ -208,7 +208,7 @@ export function ReferenceManagement() {
         <div className="space-y-2">
           {pillars.length === 0 && !isLoading && (
             <div className="text-center py-12">
-              <p className="text-gray-500">Aucun pilier créé. Allez dans "Gestion des risques" pour ajouter des Key Pillars.</p>
+              <p className="text-gray-500">No pillars created. Go to "Risk Management" to add Key Pillars.</p>
             </div>
           )}
           {pillars.map((pillar) => (
@@ -227,7 +227,7 @@ export function ReferenceManagement() {
                 </button>
                 <div className="flex-1">
                   <p className="font-semibold text-gray-900">{pillar.name} ({pillar.code})</p>
-                  <p className="text-sm text-gray-500">Pilier - {pillar.pillar_type}</p>
+                  <p className="text-sm text-gray-500">Pillar - {pillar.pillar_type}</p>
                 </div>
               </div>
 
@@ -390,7 +390,7 @@ export function ReferenceManagement() {
                       })
                     }
                     disabled={!pillar.mappedPillarId}
-                    title={pillar.mappedPillarId ? 'Ajouter une dimension' : 'Ce pilier n’est pas lié à un pilier M-PAGe'}
+                    title={pillar.mappedPillarId ? 'Add a Dimension' : 'This pillar is not linked to an M-PAGe pillar'}
                   >
                     <Plus className="w-4 h-4" />
                     Ajouter une dimension

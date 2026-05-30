@@ -84,7 +84,7 @@ export function MechanismConfig() {
                   name: created.name,
                 };
               } catch (createError) {
-                console.warn('Impossible de créer le pilier M-PAGe pour O-PAGe:', createError);
+                console.warn('Unable to create M-PAGe pillar for O-PAGe:', createError);
               }
             }
 
@@ -110,7 +110,7 @@ export function MechanismConfig() {
         });
         setWeights(initialWeights);
       } catch (e: any) {
-        setError(e.message || 'Impossible de charger le mécanisme ou les piliers.');
+        setError(e.message || 'Unable to load mechanism or pillars.');
       } finally {
         setLoading(false);
       }
@@ -129,21 +129,21 @@ export function MechanismConfig() {
   }, [id]);
 
   if (!id) {
-    return <div className="p-8">Identifiant de mécanisme invalide.</div>;
+    return <div className="p-8">Invalid mechanism identifier.</div>;
   }
 
   if (loading) {
     return (
       <div className="p-8">
         <div className="rounded-3xl border border-slate-200 bg-white p-12 text-center text-slate-600 shadow-sm">
-          Chargement du mécanisme...
+          Loading mechanism...
         </div>
       </div>
     );
   }
 
   if (!mechanism) {
-    return <div className="p-8">Mécanisme non trouvé.</div>;
+    return <div className="p-8">Mechanism not found.</div>;
   }
 
   const totalWeight = Object.values(weights).reduce((sum, w) => sum + w, 0);
@@ -174,7 +174,7 @@ export function MechanismConfig() {
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (e: any) {
-      setError(e.message || 'Impossible d’enregistrer les poids.');
+      setError(e.message || 'Unable to save weights.');
     } finally {
       setSaving(false);
     }
@@ -188,24 +188,24 @@ export function MechanismConfig() {
           className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
-          Retour aux mécanismes
+          Back to Mechanisms
         </Link>
         <h1 className="text-3xl font-semibold text-gray-900">
-          Configuration du mécanisme
+          Mechanism Configuration
         </h1>
         <p className="text-gray-600 mt-2">{mechanism.name}</p>
         <p className="text-sm text-gray-500 mt-1">
-          Risque associé: {mechanism.associated_risk_name}
+          Associated Risk: {mechanism.associated_risk_name}
         </p>
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 p-6 max-w-3xl">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">
-          Poids des piliers
+          Pillar Weights
         </h2>
         <p className="text-sm text-gray-600 mb-6">
-          Configurez le poids de chaque pilier pour ce mécanisme. La somme des
-          poids doit être égale à 1.
+          Configure the weight of each pillar for this mechanism. The sum of
+          weights must equal 1.
         </p>
 
         {error && (
@@ -242,7 +242,7 @@ export function MechanismConfig() {
 
         <div className="mt-6 p-4 rounded-lg bg-gray-50 border border-gray-200">
           <div className="flex items-center justify-between">
-            <span className="font-medium text-gray-700">Somme totale:</span>
+            <span className="font-medium text-gray-700">Total sum:</span>
             <span className={`font-semibold ${isValid ? 'text-green-600' : 'text-red-600'}`}>
               {totalWeight.toFixed(3)}
             </span>
@@ -254,10 +254,10 @@ export function MechanismConfig() {
             <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
               <p className="font-medium text-red-900">
-                La somme des poids doit être égale à 1
+                The sum of weights must equal 1
               </p>
               <p className="text-sm text-red-700 mt-1">
-                Ajustez les valeurs pour que la somme soit exactement 1.000.
+                Adjust the values so the sum is exactly 1.000.
               </p>
             </div>
           </div>
@@ -268,7 +268,7 @@ export function MechanismConfig() {
             <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
               <p className="font-medium text-green-900">
-                Configuration enregistrée avec succès.
+                Configuration saved successfully.
               </p>
             </div>
           </div>
@@ -285,7 +285,7 @@ export function MechanismConfig() {
             }`}
           >
             <Save className="w-5 h-5" />
-            {saving ? 'Enregistrement...' : 'Enregistrer'}
+            {saving ? 'Saving...' : 'Save'}
           </button>
         </div>
       </div>

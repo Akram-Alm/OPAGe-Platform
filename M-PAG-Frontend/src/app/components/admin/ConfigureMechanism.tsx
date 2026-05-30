@@ -25,7 +25,7 @@ export function ConfigureMechanism() {
     return (
       <div className="p-8">
         <div className="max-w-6xl mx-auto">
-          <p>Mécanisme non trouvé</p>
+          <p>Mechanism not found</p>
         </div>
       </div>
     );
@@ -56,12 +56,12 @@ export function ConfigureMechanism() {
           className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
-          Retour aux mécanismes
+          Back to mechanisms
         </button>
 
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Configuration du mécanisme
+            Mechanism configuration
           </h1>
           <p className="text-gray-600">
             {mechanism.name} — {mechanism.associatedRisk}
@@ -71,9 +71,9 @@ export function ConfigureMechanism() {
         {/* Weight Configuration */}
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
           <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
-            <h2 className="font-semibold text-gray-900">Poids des Key Pillars</h2>
+            <h2 className="font-semibold text-gray-900">Key Pillar weights</h2>
             <p className="text-sm text-gray-600 mt-1">
-              Définissez le poids de chaque pilier (la somme doit être exactement 1.0)
+              Set each pillar weight (total must equal 1.0)
             </p>
           </div>
 
@@ -122,9 +122,9 @@ export function ConfigureMechanism() {
                 <div className="mt-4 bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-start gap-3">
                   <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-medium text-yellow-900">Attention</p>
+                    <p className="font-medium text-yellow-900">Warning</p>
                     <p className="text-sm text-yellow-800 mt-1">
-                      La somme des poids doit être exactement 1.0 (actuellement : {totalWeight.toFixed(3)})
+                      The sum of weights must equal 1.0 (currently: {totalWeight.toFixed(3)})
                     </p>
                   </div>
                 </div>
@@ -134,7 +134,7 @@ export function ConfigureMechanism() {
                 <div className="mt-4 bg-green-50 border border-green-200 rounded-lg p-4 flex items-center gap-3">
                   <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                   <p className="text-sm text-green-800">
-                    La somme des poids est correcte
+                    Total weight is valid
                   </p>
                 </div>
               )}
@@ -143,7 +143,7 @@ export function ConfigureMechanism() {
                 <div className="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-center gap-3">
                   <Save className="w-5 h-5 text-blue-600" />
                   <p className="text-sm text-blue-800">
-                    Configuration enregistrée avec succès
+                    Configuration saved successfully
                   </p>
                 </div>
               )}
@@ -163,7 +163,7 @@ export function ConfigureMechanism() {
             }`}
           >
             <Save className="w-5 h-5" />
-            Enregistrer
+            Save
           </button>
         </div>
       </div>

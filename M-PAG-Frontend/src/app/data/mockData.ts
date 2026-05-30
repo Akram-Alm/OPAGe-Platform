@@ -1,6 +1,6 @@
 // Mock data for the M-PAGe platform
 
-export type UserRole = 'administrateur' | 'responsable_risques' | 'responsable_org' | 'auditeur' | 'decideur' | 'observateur';
+export type UserRole = 'system_admin' | 'administrateur' | 'responsable_risques' | 'responsable_org' | 'auditeur' | 'decideur' | 'observateur';
 
 export interface User {
   id: string;
@@ -92,34 +92,34 @@ export const mockUsers: User[] = [
 export const mockPillars: Pillar[] = [
   {
     id: 'gov',
-    name: 'Gouvernance',
+    name: 'Governance',
     icon: 'shield',
     weight: 0.2,
     readinessLevel: 0.75,
     dimensions: [
       {
         id: 'gov-d1',
-        name: 'Structure de gouvernance',
+        name: 'Governance Structure',
         factors: [
           {
             id: 'gov-d1-f1',
-            name: 'Comité de supervision IA',
+            name: 'AI Supervision Committee',
             items: [
-              { id: 'gov-d1-f1-i1', label: 'Existence d\'un comité dédié à l\'IA', response: 4 },
-              { id: 'gov-d1-f1-i2', label: 'Fréquence des réunions du comité', response: 3 },
+              { id: 'gov-d1-f1-i1', label: 'Existence of a dedicated AI committee', response: 4 },
+              { id: 'gov-d1-f1-i2', label: 'Frequency of committee meetings', response: 3 },
             ],
           },
         ],
       },
       {
         id: 'gov-d2',
-        name: 'Politiques et procédures',
+        name: 'Policies and Procedures',
         factors: [
           {
             id: 'gov-d2-f1',
-            name: 'Documentation des politiques',
+            name: 'Policy Documentation',
             items: [
-              { id: 'gov-d2-f1-i1', label: 'Politique IA formalisée et approuvée', response: 4 },
+              { id: 'gov-d2-f1-i1', label: 'Formalized and approved AI policy', response: 4 },
             ],
           },
         ],
@@ -128,21 +128,21 @@ export const mockPillars: Pillar[] = [
   },
   {
     id: 'legal',
-    name: 'Juridique',
+    name: 'Legal & Compliance',
     icon: 'scale',
     weight: 0.15,
     readinessLevel: 0.65,
     dimensions: [
       {
         id: 'legal-d1',
-        name: 'Conformité réglementaire',
+        name: 'Regulatory Compliance',
         factors: [
           {
             id: 'legal-d1-f1',
-            name: 'Conformité RGPD',
+            name: 'GDPR Compliance',
             items: [
-              { id: 'legal-d1-f1-i1', label: 'Analyse d\'impact RGPD réalisée', response: 5 },
-              { id: 'legal-d1-f1-i2', label: 'Registre des traitements à jour', response: 4 },
+              { id: 'legal-d1-f1-i1', label: 'GDPR impact assessment completed', response: 5 },
+              { id: 'legal-d1-f1-i2', label: 'Data processing register up-to-date', response: 4 },
             ],
           },
         ],
@@ -151,20 +151,20 @@ export const mockPillars: Pillar[] = [
   },
   {
     id: 'tech',
-    name: 'Technique',
+    name: 'Technical',
     icon: 'cpu',
     weight: 0.25,
     readinessLevel: 0.55,
     dimensions: [
       {
         id: 'tech-d1',
-        name: 'Infrastructure technique',
+        name: 'Technical Infrastructure',
         factors: [
           {
             id: 'tech-d1-f1',
-            name: 'Capacités de calcul',
+            name: 'Computing Capabilities',
             items: [
-              { id: 'tech-d1-f1-i1', label: 'Infrastructure adaptée aux modèles IA', response: 3 },
+              { id: 'tech-d1-f1-i1', label: 'Infrastructure suitable for AI models', response: 3 },
             ],
           },
         ],
@@ -173,20 +173,20 @@ export const mockPillars: Pillar[] = [
   },
   {
     id: 'human',
-    name: 'Humain',
+    name: 'Human',
     icon: 'users',
     weight: 0.15,
     readinessLevel: 0.45,
     dimensions: [
       {
         id: 'human-d1',
-        name: 'Compétences',
+        name: 'Skills & Competencies',
         factors: [
           {
             id: 'human-d1-f1',
-            name: 'Expertise IA',
+            name: 'AI Expertise',
             items: [
-              { id: 'human-d1-f1-i1', label: 'Présence d\'experts IA dans l\'équipe', response: 2 },
+              { id: 'human-d1-f1-i1', label: 'Presence of AI experts in the team', response: 2 },
             ],
           },
         ],
@@ -195,20 +195,20 @@ export const mockPillars: Pillar[] = [
   },
   {
     id: 'org',
-    name: 'Organisationnel',
+    name: 'Organizational',
     icon: 'building',
     weight: 0.15,
     readinessLevel: 0.7,
     dimensions: [
       {
         id: 'org-d1',
-        name: 'Structure organisationnelle',
+        name: 'Organizational Structure',
         factors: [
           {
             id: 'org-d1-f1',
-            name: 'Équipes dédiées',
+            name: 'Dedicated Teams',
             items: [
-              { id: 'org-d1-f1-i1', label: 'Équipe dédiée à la gestion des risques IA', response: 4 },
+              { id: 'org-d1-f1-i1', label: 'Dedicated team for AI risk management', response: 4 },
             ],
           },
         ],
@@ -217,20 +217,20 @@ export const mockPillars: Pillar[] = [
   },
   {
     id: 'financial',
-    name: 'Financier',
+    name: 'Financial',
     icon: 'euro',
     weight: 0.1,
     readinessLevel: 0.6,
     dimensions: [
       {
         id: 'fin-d1',
-        name: 'Budget et ressources',
+        name: 'Budget and Resources',
         factors: [
           {
             id: 'fin-d1-f1',
-            name: 'Budget alloué',
+            name: 'Budget Allocation',
             items: [
-              { id: 'fin-d1-f1-i1', label: 'Budget dédié à la gouvernance IA', response: 3 },
+              { id: 'fin-d1-f1-i1', label: 'Dedicated budget for AI governance', response: 3 },
             ],
           },
         ],
@@ -243,22 +243,22 @@ export const mockPillars: Pillar[] = [
 export const mockMechanisms: RiskMitigationMechanism[] = [
   {
     id: 'rmm-1',
-    name: 'Mécanisme de validation des modèles',
-    associatedRisk: 'Biais algorithmique',
+    name: 'Model Validation Mechanism',
+    associatedRisk: 'Algorithmic Bias',
     pillars: mockPillars,
     rmmc: 0.68,
   },
   {
     id: 'rmm-2',
-    name: 'Contrôle de la qualité des données',
-    associatedRisk: 'Données non représentatives',
+    name: 'Data Quality Control',
+    associatedRisk: 'Non-representative Data',
     pillars: mockPillars.map(p => ({ ...p, weight: 1/6 })),
     rmmc: 0.72,
   },
   {
     id: 'rmm-3',
-    name: 'Supervision humaine',
-    associatedRisk: 'Décisions automatisées erronées',
+    name: 'Human Oversight',
+    associatedRisk: 'Incorrect Automated Decisions',
     pillars: mockPillars.map(p => ({ ...p, weight: 1/6 })),
     rmmc: 0.55,
   },
@@ -268,7 +268,7 @@ export const mockMechanisms: RiskMitigationMechanism[] = [
 export const mockCampaigns: Campaign[] = [
   {
     id: 'camp-1',
-    name: 'Évaluation Q1 2026',
+    name: 'Q1 2026 Assessment',
     organizationId: 'org-1',
     launchDate: '2026-01-15',
     status: 'in_progress',
@@ -276,7 +276,7 @@ export const mockCampaigns: Campaign[] = [
   },
   {
     id: 'camp-2',
-    name: 'Évaluation annuelle 2025',
+    name: 'Annual 2025 Assessment',
     organizationId: 'org-1',
     launchDate: '2025-12-01',
     status: 'completed',
@@ -286,9 +286,9 @@ export const mockCampaigns: Campaign[] = [
 
 // Mock risks
 export const mockRisks: Risk[] = [
-  { id: 'risk-1', name: 'Biais algorithmique', rmc: 0.68 },
-  { id: 'risk-2', name: 'Données non représentatives', rmc: 0.72 },
-  { id: 'risk-3', name: 'Décisions automatisées erronées', rmc: 0.55 },
-  { id: 'risk-4', name: 'Manque de transparence', rmc: 0.45 },
-  { id: 'risk-5', name: 'Sécurité des modèles', rmc: 0.80 },
+  { id: 'risk-1', name: 'Algorithmic Bias', rmc: 0.68 },
+  { id: 'risk-2', name: 'Non-representative Data', rmc: 0.72 },
+  { id: 'risk-3', name: 'Incorrect Automated Decisions', rmc: 0.55 },
+  { id: 'risk-4', name: 'Lack of Transparency', rmc: 0.45 },
+  { id: 'risk-5', name: 'Model Security', rmc: 0.80 },
 ];

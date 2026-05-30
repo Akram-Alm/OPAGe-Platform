@@ -37,36 +37,36 @@ export function Root() {
 
   const getNavigationItems = () => {
     const baseItems = [
-      { path: '/app', label: 'Tableau de bord', icon: LayoutDashboard },
+      { path: '/app', label: 'Dashboard', icon: LayoutDashboard },
     ];
 
     if (user.role === 'risk_manager') {
       return [
         ...baseItems,
-        { path: '/app/mechanisms', label: 'Mécanismes', icon: Settings },
-        { path: '/app/framework', label: 'Référentiel', icon: BookOpen },
-        { path: '/app/export', label: 'Exporter', icon: Download },
+        { path: '/app/mechanisms', label: 'Mechanisms', icon: Settings },
+        { path: '/app/framework', label: 'Reference', icon: BookOpen },
+        { path: '/app/export', label: 'Export', icon: Download },
       ];
     }
 
     if (user.role === 'manager') {
       return [
         ...baseItems,
-        { path: '/app/campaigns', label: 'Campagnes', icon: ClipboardList },
-        { path: '/app/export', label: 'Exporter', icon: Download },
+        { path: '/app/campaigns', label: 'Campaigns', icon: ClipboardList },
+        { path: '/app/export', label: 'Export', icon: Download },
       ];
     }
 
     if (user.role === 'auditor') {
       return [
         ...baseItems,
-        { path: '/app/results', label: 'Résultats', icon: BarChart3 },
-        { path: '/app/comparative', label: 'Comparatif', icon: Sliders },
-        { path: '/app/export', label: 'Exporter', icon: Download },
+        { path: '/app/results', label: 'Results', icon: BarChart3 },
+        { path: '/app/comparative', label: 'Comparative', icon: Sliders },
+        { path: '/app/export', label: 'Export', icon: Download },
       ];
     }
 
-    return baseItems;
+      return baseItems;
   };
 
   const navigationItems = getNavigationItems();
@@ -87,11 +87,11 @@ export function Root() {
   const getRoleLabel = () => {
     switch (user.role) {
       case 'risk_manager':
-        return 'Responsable des Risques';
+        return 'Risk Manager';
       case 'manager':
-        return 'Responsable';
+        return 'Manager';
       case 'auditor':
-        return 'Auditeur';
+        return 'Auditor';
       default:
         return '';
     }
@@ -104,8 +104,8 @@ export function Root() {
         {/* Logo */}
         <div className="p-6 border-b border-gray-200">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-              <Shield className="w-6 h-6 text-white" />
+            <div className="w-10 h-10 rounded-lg overflow-hidden">
+              <img src="/assets/logo_PAGe.PNG" alt="PAGe" className="w-10 h-10 object-cover" />
             </div>
             <div>
               <h1 className="font-bold text-gray-900">PAGe</h1>
@@ -163,7 +163,7 @@ export function Root() {
             className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
           >
             <LogOut className="w-5 h-5" />
-            <span>Déconnexion</span>
+            <span>Logout</span>
           </button>
         </div>
       </aside>

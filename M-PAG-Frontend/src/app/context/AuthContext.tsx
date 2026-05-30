@@ -4,8 +4,7 @@ import { authApi, type User, type UserRole } from '../services/api';
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (username: string, password: string) => Promise<boolean>;
-  quickLogin: (role: UserRole) => Promise<boolean>;
+  login: (username: string, password: string) => Promise<User | null>;
   logout: () => Promise<void>;
 }
 
@@ -23,29 +22,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false));
   }, []);
 
-  const login = async (username: string, password: string): Promise<boolean> => {
+  const login = async (username: string, password: string): Promise<User | null> => {
     try {
       const user = await authApi.login(username, password);
       setUser(user);
-      return true;
+      return user;
     } catch {
-      return false;
+      return null;
     }
   };
 
-  // Quick login for demo purposes
-  const quickLogin = async (role: UserRole): Promise<boolean> => {
-    const credentials: Record<UserRole, { username: string; password: string }> = {
-      administrateur:    { username: 'admin',        password: 'password' },
-      responsable_risques: { username: 'risk_manager', password: 'password' },
-      responsable_org:   { username: 'manager',      password: 'password' },
-      auditeur:          { username: 'auditor',      password: 'password' },
-      decideur:          { username: 'decider',      password: 'password' },
-      observateur:       { username: 'observer',     password: 'password' },
-    };
-    const cred = credentials[role];
-    return login(cred.username, cred.password);
-  };
+  // no demo quickLogin in production
 
   const logout = async () => {
     try {
@@ -55,7 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, quickLogin, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

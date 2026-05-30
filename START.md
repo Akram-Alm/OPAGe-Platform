@@ -16,9 +16,9 @@ Voilà ! ✨
 
 | Service | URL | Purpose |
 |---------|-----|---------|
-| **O-PAGe** (Évaluation des risques) | http://localhost:3000 | Interface principale |
+| **O-PAGe** (Évaluation des risques) | http://localhost:5173 | Interface principale |
 | **M-PAGe** (Capacité de mitigation) | http://localhost:5173 | Analyse de capacité |
-| **I-PAGe** (Simulation d'impact) | http://localhost:3002 | Simulation & résultats |
+| **I-PAGe** (Simulation d'impact) | http://localhost:5173 | Simulation & résultats |
 | **API O-PAGe** | http://localhost:8000/api | Backend |
 | **API M-PAGe** | http://localhost:8001/api | Backend |
 
@@ -29,16 +29,5 @@ Voilà ! ✨
 ```bash
 docker compose down
 ```
-
----
-
-## 📖 Besoin d'aide ?
-
-Consulter `DOCKER_SETUP.md` pour :
-- Commandes utiles
-- Troubleshooting
-- Configuration avancée
-
----
 
 **C'est bon, c'est parti ! 🎯**
